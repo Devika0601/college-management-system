@@ -1,0 +1,4989 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>College Management System</title>
+
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    :root {
+      --primary: #1c4e80;
+      --primary-soft: #e4effb;
+      --secondary: #f5a623;
+      --accent: #29c293;
+      --danger: #e94e4e;
+      --warning: #ffb648;
+      --success: #19b57b;
+      --bg: #f4f6fb;
+      --bg-alt: #ffffff;
+      --text-main: #1f2933;
+      --text-muted: #6b7280;
+      --border-soft: #e5e7eb;
+      --card-radius: 14px;
+      --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.06);
+      --transition-fast: 0.2s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top left, #e7f0ff 0, #f9fafb 40%, #edf5ff 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1280px;
+      margin: 16px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 24px 70px rgba(15, 23, 42, 0.12);
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 32px);
+    }
+
+    /* HEADER */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 22px;
+      background: linear-gradient(90deg, var(--primary), #12365a);
+      color: #ffffff;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-circle {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 25% 25%, #fef6e7, #f5a623);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      color: #1b263b;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.22);
+    }
+
+    .college-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .college-name {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .college-tagline {
+      font-size: 11px;
+      opacity: 0.8;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .role-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(15, 23, 42, 0.12);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .role-select {
+      background: transparent;
+      border: none;
+      color: inherit;
+      font: inherit;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .header-avatar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .avatar-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .header-user-info {
+      display: flex;
+      flex-direction: column;
+      font-size: 11px;
+    }
+
+    .header-user-name {
+      font-weight: 500;
+    }
+
+    .logout-btn {
+      margin-left: 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      background: rgba(0, 0, 0, 0.14);
+      color: #fff;
+      padding: 6px 12px;
+      font-size: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .logout-btn:hover {
+      background: rgba(0, 0, 0, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .logout-btn:active {
+      transform: translateY(0);
+    }
+
+    /* MAIN LAYOUT */
+    .main-layout {
+      display: grid;
+      grid-template-columns: 250px 1fr;
+      min-height: 0;
+      flex: 1;
+      background: linear-gradient(135deg, #f4f6fb 0, #f9fafb 40%, #edf5ff 100%);
+    }
+
+    /* SIDEBAR / NAV */
+    .sidebar {
+      border-right: 1px solid var(--border-soft);
+      background: rgba(248, 250, 252, 0.9);
+      padding: 18px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .nav-section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .nav-item-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      background: #eef2ff;
+      color: var(--primary);
+    }
+
+    .nav-item:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+      transform: translateX(2px);
+    }
+
+    .nav-item.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.18);
+    }
+
+    .nav-item.active .nav-item-icon {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      font-size: 11px;
+      color: var(--text-muted);
+      border-top: 1px dashed var(--border-soft);
+      padding-top: 8px;
+    }
+
+    .sidebar-footer a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .sidebar-footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* CONTENT AREA */
+    .content-area {
+      padding: 18px 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    /* LOGIN PANEL */
+    .login-wrapper {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 24px;
+      align-items: center;
+      min-height: 360px;
+    }
+
+    .login-hero {
+      background: radial-gradient(circle at top left, rgba(37, 99, 235, 0.15), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(249, 115, 22, 0.1), transparent 50%);
+      border-radius: var(--card-radius);
+      padding: 26px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .login-hero-title {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: #111827;
+    }
+
+    .login-hero-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 460px;
+    }
+
+    .login-hero-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .pill-stat {
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 11px;
+    }
+
+    .pill-stat-label {
+      color: var(--text-muted);
+    }
+
+    .pill-stat-value {
+      font-weight: 600;
+      color: var(--primary);
+      font-size: 13px;
+    }
+
+    .login-hero-footer {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .online-badge {
+      border-radius: 999px;
+      padding: 3px 8px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #16a34a;
+      font-weight: 500;
+      font-size: 10px;
+    }
+
+    /* WELCOME GALLERY */
+    .gallery-section {
+      margin-top: 6px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 12px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+
+    .gallery-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .gallery-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .gallery-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .gallery-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .gallery-upload {
+      border: 1px dashed rgba(37, 99, 235, 0.4);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      color: var(--primary);
+      background: rgba(37, 99, 235, 0.06);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .gallery-upload:hover {
+      background: rgba(37, 99, 235, 0.12);
+      border-color: rgba(37, 99, 235, 0.6);
+      transform: translateY(-1px);
+    }
+
+    .gallery-upload input {
+      display: none;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .gallery-card {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.06);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .gallery-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.12);
+      border-color: rgba(37, 99, 235, 0.55);
+    }
+
+    .gallery-media {
+      position: relative;
+      height: 120px;
+      background: linear-gradient(135deg, #e5edff, #f3f4f6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1f2937;
+      font-weight: 600;
+      font-size: 12px;
+      overflow: hidden;
+    }
+
+    .gallery-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gallery-body {
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .gallery-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+
+    .gallery-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .login-card {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: var(--card-radius);
+      padding: 22px 20px 18px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      box-shadow: var(--shadow-soft);
+      max-width: 410px;
+      margin-left: auto;
+    }
+
+    .login-header {
+      margin-bottom: 18px;
+    }
+
+    .login-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .login-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .role-toggle {
+      display: inline-flex;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: #f9fafb;
+      padding: 2px;
+      margin-bottom: 14px;
+    }
+
+    .role-toggle button {
+      border: none;
+      background: transparent;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      cursor: pointer;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .role-toggle button.active {
+      background: #ffffff;
+      color: var(--primary);
+      font-weight: 500;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .role-toggle button span {
+      font-size: 13px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .form-label {
+      font-size: 12px;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-label span {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .form-control {
+      position: relative;
+    }
+
+    .form-input {
+      width: 100%;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      padding: 9px 12px 9px 38px;
+      font-size: 13px;
+      outline: none;
+      background: #f9fafb;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .form-input::placeholder {
+      color: #9ca3af;
+    }
+
+    .form-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+      transform: translateY(-1px);
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      color: #9ca3af;
+    }
+
+    .form-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      gap: 10px;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: none;
+      padding: 9px 16px;
+      font-size: 13px;
+      cursor: pointer;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #2563eb);
+      color: #ffffff;
+      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 35px rgba(37, 99, 235, 0.5);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.38);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+      padding-inline: 8px;
+      font-size: 12px;
+    }
+
+    .btn-ghost:hover {
+      text-decoration: underline;
+      transform: translateY(-1px);
+    }
+
+    .remember-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    .remember-row input {
+      width: 12px;
+      height: 12px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .form-footer-note {
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .form-footer-note span {
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* DASHBOARD COMMON */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 12px;
+    }
+
+    .section-title-area {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .section-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .section-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      border: 1px solid var(--border-soft);
+      background: #f9fafb;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+    }
+
+    .chip-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .chip-muted .chip-dot {
+      background: #9ca3af;
+    }
+
+    /* Notification alerts */
+    .alerts-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .alert-banner {
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 11px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      border-left: 3px solid transparent;
+    }
+
+    .alert-icon {
+      font-size: 14px;
+      margin-top: 1px;
+    }
+
+    .alert-content {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .alert-title {
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .alert-text {
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    .alert-success {
+      background: rgba(34, 197, 94, 0.08);
+      border-color: var(--success);
+    }
+
+    .alert-warning {
+      background: rgba(245, 158, 11, 0.1);
+      border-color: var(--warning);
+    }
+
+    .alert-danger {
+      background: rgba(239, 68, 68, 0.09);
+      border-color: var(--danger);
+    }
+
+    /* CARD GRID */
+    .card-grid {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      border-radius: var(--card-radius);
+      background: var(--bg-alt);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 12px 12px 10px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 18px 30px rgba(15, 23, 42, 0.12);
+      border-color: rgba(37, 99, 235, 0.55);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .card-label {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .card-icon-pill {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      background: #eef2ff;
+      color: var(--primary);
+    }
+
+    .card-value {
+      font-size: 22px;
+      font-weight: 600;
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .trend-positive {
+      color: var(--success);
+      font-weight: 500;
+    }
+
+    .trend-negative {
+      color: var(--danger);
+      font-weight: 500;
+    }
+
+    /* SIMPLE CHART MOCKS */
+    .chart-card {
+      grid-column: span 2;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chart-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .chart-bar {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+    }
+
+    .chart-bar-fill {
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+    }
+
+    /* TABLES & FORMS */
+    .split-layout {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1.1fr);
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .panel {
+      border-radius: var(--card-radius);
+      background: var(--bg-alt);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      padding: 12px 12px 10px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .panel-title {
+      font-weight: 500;
+    }
+
+    .panel-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      border: 1px solid var(--border-soft);
+      background: #f9fafb;
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 520px;
+    }
+
+    thead {
+      background: #f3f4f6;
+    }
+
+    th,
+    td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      font-weight: 500;
+      color: #4b5563;
+    }
+
+    tbody tr:hover {
+      background: #f9fafb;
+    }
+
+    tbody tr:hover td {
+      border-bottom-color: #d1d5db;
+    }
+
+    .status-pill {
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-pill.success {
+      background: rgba(16, 185, 129, 0.1);
+      color: #059669;
+    }
+
+    .status-pill.warning {
+      background: rgba(245, 158, 11, 0.12);
+      color: #d97706;
+    }
+
+    .status-pill.danger {
+      background: rgba(239, 68, 68, 0.12);
+      color: #b91c1c;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: currentColor;
+    }
+
+    .panel-form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 12px;
+      margin-top: 4px;
+    }
+
+    .panel-form .form-group {
+      margin-bottom: 0;
+    }
+
+    .panel-form .form-input {
+      border-radius: 9px;
+      padding-left: 10px;
+    }
+
+    .panel-form select {
+      width: 100%;
+      border-radius: 9px;
+      border: 1px solid var(--border-soft);
+      padding: 8px 8px;
+      font-size: 12px;
+      background: #f9fafb;
+      outline: none;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .panel-form select:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+      transform: translateY(-1px);
+    }
+
+    .panel-form textarea {
+      grid-column: span 2;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+      padding: 8px 10px;
+      font-size: 12px;
+      resize: vertical;
+      min-height: 70px;
+      background: #f9fafb;
+      outline: none;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .panel-form textarea:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+      transform: translateY(-1px);
+    }
+
+    .panel-footer {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .panel-footer .hint {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* ROLE-SPECIFIC DASHBOARDS */
+    .dashboard-screen {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .dashboard-screen.active {
+      display: flex;
+    }
+
+    /* CONTENT SECTIONS */
+    .content-section {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .content-section.active {
+      display: flex;
+    }
+
+    .badge-role {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .badge-role.student {
+      background: rgba(59, 130, 246, 0.12);
+      color: #1d4ed8;
+    }
+
+    .badge-role.faculty {
+      background: rgba(34, 197, 94, 0.12);
+      color: #15803d;
+    }
+
+    .badge-role.admin {
+      background: rgba(148, 163, 184, 0.18);
+      color: #111827;
+    }
+
+    /* FOOTER */
+    .footer {
+      border-top: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 8px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: rgba(249, 250, 251, 0.94);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .footer-links a {
+      text-decoration: none;
+      color: var(--primary);
+    }
+
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 1024px) {
+      .main-layout {
+        grid-template-columns: 70px 1fr;
+      }
+
+      .nav-item-label {
+        display: none;
+      }
+
+      .sidebar {
+        padding-inline: 8px;
+      }
+
+      .card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .split-layout {
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      }
+
+      .gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        background: #f3f4f6;
+      }
+
+      .app-shell {
+        margin: 0;
+        border-radius: 0;
+        min-height: 100vh;
+      }
+
+      .header {
+        padding-inline: 14px;
+      }
+
+      .header-right {
+        gap: 6px;
+      }
+
+      .college-tagline {
+        display: none;
+      }
+
+      .main-layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto;
+      }
+
+      .sidebar {
+        order: -1;
+        flex-direction: row;
+        align-items: center;
+        overflow-x: auto;
+        gap: 10px;
+        padding-block: 10px;
+      }
+
+      .nav-section-title,
+      .sidebar-footer {
+        display: none;
+      }
+
+      .nav-list {
+        flex-direction: row;
+      }
+
+      .nav-item {
+        padding-inline: 10px;
+        padding-block: 6px;
+      }
+
+      .nav-item-icon {
+        margin-right: 0;
+      }
+
+      .content-area {
+        padding-inline: 14px;
+      }
+
+      .login-wrapper {
+        grid-template-columns: 1fr;
+      }
+
+      .login-card {
+        max-width: 100%;
+        margin-left: 0;
+      }
+
+      .alerts-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .split-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section-header {
+        align-items: flex-start;
+      }
+
+      .section-actions {
+        width: 100%;
+        justify-content: flex-start;
+      }
+
+      .gallery-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-left">
+        <div class="logo-circle">KCT</div>
+        <div class="college-text">
+          <div class="college-name">KUMARAGURU COLLEGE OF TECHNOLOGY</div>
+          <div class="college-tagline">Unified Portal for Students, Faculty &amp; Administration</div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="role-pill">
+          <span style="font-size: 11px; opacity: 0.8;">Role</span>
+          <select id="roleSelect" class="role-select" aria-label="Selected role">
+            <option value="student">Student</option>
+            <option value="faculty">Faculty</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+
+        <div class="header-avatar">
+          <div class="avatar-circle" id="avatarInitials">ST</div>
+          <div class="header-user-info">
+            <span class="header-user-name" id="headerUserName">Student Preview</span>
+            <span style="opacity: 0.8;" id="headerUserRole">Not signed in</span>
+          </div>
+        </div>
+
+        <button id="logoutBtn" class="logout-btn" type="button">
+          <span>Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN LAYOUT -->
+    <div class="main-layout">
+      <!-- SIDEBAR NAV -->
+      <aside class="sidebar">
+        <div>
+          <div class="nav-section-title">Main</div>
+          <ul class="nav-list">
+            <li class="nav-item active" data-section="dashboard">
+              <span class="nav-item-icon">📊</span>
+              <span class="nav-item-label">Dashboard</span>
+            </li>
+            <li class="nav-item" data-section="academics">
+              <span class="nav-item-icon">📚</span>
+              <span class="nav-item-label">Academics</span>
+            </li>
+            <li class="nav-item" data-section="attendance">
+              <span class="nav-item-icon">✅</span>
+              <span class="nav-item-label">Attendance</span>
+            </li>
+            <li class="nav-item" data-section="exams">
+              <span class="nav-item-icon">📝</span>
+              <span class="nav-item-label">Exams</span>
+            </li>
+            <li class="nav-item" data-section="fees">
+              <span class="nav-item-icon">💳</span>
+              <span class="nav-item-label">Fees</span>
+            </li>
+            <li class="nav-item" data-section="library">
+              <span class="nav-item-icon">📖</span>
+              <span class="nav-item-label">Library</span>
+            </li>
+            <li class="nav-item" data-section="notifications">
+              <span class="nav-item-icon">🔔</span>
+              <span class="nav-item-label">Notifications</span>
+            </li>
+            <li class="nav-item" data-section="profile">
+              <span class="nav-item-icon">👤</span>
+              <span class="nav-item-label">Profile</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="sidebar-footer">
+          <div>Need help? <a href="#">Support Desk</a></div>
+          <div>v1.0 • Front-end mockup only</div>
+        </div>
+      </aside>
+
+      <!-- CONTENT -->
+      <main class="content-area">
+        <!-- LOGIN VIEW -->
+        <section id="loginView">
+          <div class="login-wrapper">
+            <!-- Left: Visual / Intro -->
+            <div class="login-hero">
+              <div>
+                <div class="login-hero-title">WELCOME TO KCT</div>
+                <div class="login-hero-sub">
+                  Access everything you need in one place – classes, attendance, results, fee status and more.
+                  Optimized for Students, Faculty and Admin teams.
+                </div>
+              </div>
+
+              <div class="login-hero-grid" aria-hidden="true">
+                <div class="pill-stat">
+                  <span class="pill-stat-label">Live Attendance</span>
+                  <span class="pill-stat-value">92.4%</span>
+                  <span style="font-size: 10px; color: var(--success);">▲ On track this semester</span>
+                </div>
+                <div class="pill-stat">
+                  <span class="pill-stat-label">Active Courses</span>
+                  <span class="pill-stat-value">128</span>
+                  <span style="font-size: 10px; color: var(--text-muted);">Undergrad • PG • PhD</span>
+                </div>
+                <div class="pill-stat">
+                  <span class="pill-stat-label">Fee Clearance</span>
+                  <span class="pill-stat-value">87%</span>
+                  <span style="font-size: 10px; color: var(--warning);">12% due within 7 days</span>
+                </div>
+              </div>
+
+              <div class="login-hero-footer">
+                <span class="online-badge">Portal uptime: 99.97%</span>
+                <span>Secure SSO • Role-based access • Real-time sync</span>
+              </div>
+
+              <!-- KCT Gallery -->
+              <div class="gallery-section" aria-label="KCT Gallery">
+                <div class="gallery-header">
+                  <div>
+                    <div class="gallery-title">KCT Gallery</div>
+                    <div class="gallery-subtitle">Recent events, fests, workshops &amp; alumni meets.</div>
+                  </div>
+                  <div class="gallery-actions">
+                    <label class="gallery-upload" for="galleryUpload">
+                      📤 Upload media
+                      <input id="galleryUpload" type="file" accept="image/*,video/*" multiple />
+                    </label>
+                    <button type="button" class="btn btn-ghost" style="padding-inline: 10px; font-size: 12px;">
+                      View all
+                    </button>
+                  </div>
+                </div>
+
+                <div class="gallery-grid">
+                  <div class="gallery-card">
+                    <div class="gallery-media">
+                      <img src="https://images.unsplash.com/photo-1464375117522-1311d6a5b81f?auto=format&fit=crop&w=800&q=80" alt="Cultural fest stage" />
+                    </div>
+                    <div class="gallery-body">
+                      <div class="gallery-label">Aurora Cultural Fest</div>
+                      <div class="gallery-meta">Nov 2025 • 3.2k attendees</div>
+                    </div>
+                  </div>
+
+                  <div class="gallery-card">
+                    <div class="gallery-media">
+                      <img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=800&q=80" alt="Tech symposium" />
+                    </div>
+                    <div class="gallery-body">
+                      <div class="gallery-label">Tech Symposium</div>
+                      <div class="gallery-meta">Oct 2025 • 48 sessions</div>
+                    </div>
+                  </div>
+
+                  <div class="gallery-card">
+                    <div class="gallery-media">
+                      <img src="https://images.unsplash.com/photo-1503676260728-1c00da094a0b?auto=format&fit=crop&w=800&q=80" alt="Alumni meet" />
+                    </div>
+                    <div class="gallery-body">
+                      <div class="gallery-label">Alumni Meet</div>
+                      <div class="gallery-meta">Sep 2025 • 120+ alumni</div>
+                    </div>
+                  </div>
+
+                  <div class="gallery-card">
+                    <div class="gallery-media">
+                      <img src="https://images.unsplash.com/photo-1489515217757-5fd1be406fef?auto=format&fit=crop&w=800&q=80" alt="Workshop hands-on" />
+                    </div>
+                    <div class="gallery-body">
+                      <div class="gallery-label">AI/ML Workshop</div>
+                      <div class="gallery-meta">Aug 2025 • Hands-on labs</div>
+                    </div>
+                  </div>
+
+                  <div class="gallery-card">
+                    <div class="gallery-media">
+                      <img src="https://images.unsplash.com/photo-1450101215322-bf5cd27642fc?auto=format&fit=crop&w=800&q=80" alt="Sports day" />
+                    </div>
+                    <div class="gallery-body">
+                      <div class="gallery-label">Sports Day Finals</div>
+                      <div class="gallery-meta">Jul 2025 • Athletics &amp; team events</div>
+                    </div>
+                  </div>
+
+                  <div class="gallery-card">
+                    <div class="gallery-media">
+                      <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=800&q=80" alt="Project expo" />
+                    </div>
+                    <div class="gallery-body">
+                      <div class="gallery-label">Project Expo</div>
+                      <div class="gallery-meta">Jun 2025 • 90 student projects</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Login form -->
+            <div class="login-card" aria-labelledby="loginTitle">
+              <div class="login-header">
+                <h2 id="loginTitle" class="login-title">Sign in to your account</h2>
+                <p class="login-subtitle">
+                  Choose your role and use your registered College Email / ID to login.
+                </p>
+              </div>
+
+              <div class="role-toggle" aria-label="Role selection">
+                <button type="button" class="active" data-role="student">
+                  <span>🎓</span> Student
+                </button>
+                <button type="button" data-role="faculty">
+                  <span>📘</span> Faculty
+                </button>
+                <button type="button" data-role="admin">
+                  <span>🛡️</span> Admin
+                </button>
+              </div>
+
+              <form>
+                <div class="form-group">
+                  <label class="form-label" for="emailInput">
+                    Email / College ID
+                    <span>Eg. cs22-045@cvc.edu • 21CSE014</span>
+                  </label>
+                  <div class="form-control">
+                    <span class="input-icon">📧</span>
+                    <input class="form-input" id="emailInput" type="email" required placeholder="Enter registered email or college ID" />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="passwordInput">
+                    Password
+                    <span>Min 8 characters</span>
+                  </label>
+                  <div class="form-control">
+                    <span class="input-icon">🔒</span>
+                    <input class="form-input" id="passwordInput" type="password" required placeholder="Enter your password" minlength="8" />
+                  </div>
+                </div>
+
+                <div class="remember-row">
+                  <input id="rememberMe" type="checkbox" />
+                  <label for="rememberMe">Keep me signed in on this device</label>
+                </div>
+
+                <div class="form-actions">
+                  <button type="button" id="loginBtn" class="btn btn-primary">
+                    Login
+                    <span>→</span>
+                  </button>
+                  <button type="button" class="btn btn-ghost">
+                    Forgot password?
+                  </button>
+                </div>
+
+                <div class="form-footer-note">
+                  This is a <strong>front-end design mockup</strong>. No real authentication is performed.
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- DASHBOARDS / CONTENT VIEW -->
+        <section id="dashboardView" style="display: none;">
+          <!-- STUDENT DASHBOARD -->
+          <div id="studentDashboard" class="dashboard-screen active" aria-label="Student Dashboard">
+            <!-- Dashboard Content -->
+            <div id="student-dashboard-content" class="content-section active">
+            <div class="section-header">
+              <div class="section-title-area">
+                <span class="badge-role student">
+                  <span class="chip-dot"></span> Student
+                </span>
+                <div>
+                  <div class="section-title">Student Overview</div>
+                  <div class="section-subtitle">Attendance, results, fees &amp; notifications at a glance.</div>
+                </div>
+              </div>
+              <div class="section-actions">
+                <div class="chip">
+                  <span class="chip-dot"></span>
+                  Academic Year 2025–26
+                </div>
+                <div class="chip chip-muted">
+                  <span class="chip-dot"></span>
+                  B.Tech • CSE • VI Semester
+                </div>
+              </div>
+            </div>
+
+            <div class="alerts-grid">
+              <div class="alert-banner alert-success">
+                <div class="alert-icon">✅</div>
+                <div class="alert-content">
+                  <div class="alert-title">Attendance above 90%</div>
+                  <div class="alert-text">Great job! You are currently eligible for all internal assessments.</div>
+                </div>
+              </div>
+              <div class="alert-banner alert-warning">
+                <div class="alert-icon">💳</div>
+                <div class="alert-content">
+                  <div class="alert-title">Fee reminder</div>
+                  <div class="alert-text">Second installment of tuition fee is due by <strong>28 Jan 2026</strong>.</div>
+                </div>
+              </div>
+              <div class="alert-banner alert-danger">
+                <div class="alert-icon">📢</div>
+                <div class="alert-content">
+                  <div class="alert-title">Exam registration closes soon</div>
+                  <div class="alert-text">Regular exam registration for end-semester closes in 3 days.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-grid">
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-label">Overall Attendance</div>
+                  <div class="card-icon-pill">📌</div>
+                </div>
+                <div class="card-value">93.2%</div>
+                <div class="card-meta-row">
+                  <span>Min required: 75%</span>
+                  <span class="trend-positive">▲ +3.4% this month</span>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-label">Exam Performance</div>
+                  <div class="card-icon-pill">📊</div>
+                </div>
+                <div class="card-value">8.4 CGPA</div>
+                <div class="card-meta-row">
+                  <span>Last semester</span>
+                  <span class="trend-positive">▲ +0.3</span>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-label">Fee Status</div>
+                  <div class="card-icon-pill">💳</div>
+                </div>
+                <div class="card-value">87% Paid</div>
+                <div class="card-meta-row">
+                  <span>Due: ₹ 18,500</span>
+                  <span class="trend-warning" style="color: var(--warning);">● due in 7 days</span>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-label">Unread Notifications</div>
+                  <div class="card-icon-pill">🔔</div>
+                </div>
+                <div class="card-value">5</div>
+                <div class="card-meta-row">
+                  <span>2 from faculty</span>
+                  <span class="trend-negative">● 1 urgent</span>
+                </div>
+              </div>
+
+              <!-- Chart cards -->
+              <div class="card chart-card">
+                <div class="card-header">
+                  <div class="card-label">Subject-wise Attendance</div>
+                  <div style="font-size: 11px; color: var(--text-muted);">Current semester</div>
+                </div>
+                <div class="chart-bar-row">
+                  <span>Algorithms</span>
+                  <div class="chart-bar">
+                    <div class="chart-bar-fill" style="width: 95%;"></div>
+                  </div>
+                  <span>95%</span>
+                </div>
+                <div class="chart-bar-row">
+                  <span>OS</span>
+                  <div class="chart-bar">
+                    <div class="chart-bar-fill" style="width: 88%;"></div>
+                  </div>
+                  <span>88%</span>
+                </div>
+                <div class="chart-bar-row">
+                  <span>DBMS</span>
+                  <div class="chart-bar">
+                    <div class="chart-bar-fill" style="width: 91%;"></div>
+                  </div>
+                  <span>91%</span>
+                </div>
+              </div>
+
+              <div class="card chart-card">
+                <div class="card-header">
+                  <div class="card-label">Internal Assessment Trend</div>
+                  <div style="font-size: 11px; color: var(--text-muted);">Last three assessments</div>
+                </div>
+                <div class="chart-bar-row">
+                  <span>IA – 1</span>
+                  <div class="chart-bar">
+                    <div class="chart-bar-fill" style="width: 78%; background: linear-gradient(90deg, #a855f7, #6366f1);"></div>
+                  </div>
+                  <span>78%</span>
+                </div>
+                <div class="chart-bar-row">
+                  <span>IA – 2</span>
+                  <div class="chart-bar">
+                    <div class="chart-bar-fill" style="width: 83%; background: linear-gradient(90deg, #22c55e, #0ea5e9);"></div>
+                  </div>
+                  <span>83%</span>
+                </div>
+                <div class="chart-bar-row">
+                  <span>IA – 3</span>
+                  <div class="chart-bar">
+                    <div class="chart-bar-fill" style="width: 86%; background: linear-gradient(90deg, #f97316, #ec4899);"></div>
+                  </div>
+                  <span>86%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Student table + form -->
+            <div class="split-layout">
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Recent Exam Results</div>
+                  <div class="panel-actions">
+                    <span class="badge">View full grade card</span>
+                  </div>
+                </div>
+                <div class="table-wrapper">
+                  <table aria-label="Student exam results">
+                    <thead>
+                      <tr>
+                        <th>Course Code</th>
+                        <th>Course Name</th>
+                        <th>Credits</th>
+                        <th>Grade</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>CSE601</td>
+                        <td>Design &amp; Analysis of Algorithms</td>
+                        <td>4</td>
+                        <td>A+</td>
+                        <td>
+                          <span class="status-pill success">
+                            <span class="status-dot"></span> Passed
+                          </span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>CSE603</td>
+                        <td>Operating Systems</td>
+                        <td>4</td>
+                        <td>A</td>
+                        <td>
+                          <span class="status-pill success">
+                            <span class="status-dot"></span> Passed
+                          </span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>CSE605</td>
+                        <td>Database Management Systems</td>
+                        <td>4</td>
+                        <td>B+</td>
+                        <td>
+                          <span class="status-pill warning">
+                            <span class="status-dot"></span> Improvement possible
+                          </span>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Quick Query to Faculty</div>
+                  <div class="panel-actions">
+                    <span class="badge">Response within 24 hours</span>
+                  </div>
+                </div>
+
+                <form class="panel-form">
+                  <div class="form-group">
+                    <label class="form-label" for="queryCourse">Course</label>
+                    <select id="queryCourse">
+                      <option>Algorithms</option>
+                      <option>Operating Systems</option>
+                      <option>DBMS</option>
+                      <option>Computer Networks</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="queryType">Query Type</label>
+                    <select id="queryType">
+                      <option>Assignment clarification</option>
+                      <option>Exam schedule</option>
+                      <option>Attendance correction</option>
+                      <option>Other</option>
+                    </select>
+                  </div>
+
+                  <textarea placeholder="Type your question here..."></textarea>
+
+                  <div class="panel-footer">
+                    <span class="hint">Keep messages short and specific. Attachments can be added from desktop app.</span>
+                    <button type="button" class="btn btn-primary" style="padding-inline: 12px; font-size: 12px;">
+                      Send Query
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+            </div>
+
+            <!-- Academics Content -->
+            <div id="student-academics-content" class="content-section">
+              <div class="section-header">
+                <div class="section-title-area">
+                  <span class="badge-role student"><span class="chip-dot"></span> Student</span>
+                  <div>
+                    <div class="section-title">Academics</div>
+                    <div class="section-subtitle">Course schedules, syllabus, and academic resources.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-grid">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Current Semester</div>
+                    <div class="card-icon-pill">📅</div>
+                  </div>
+                  <div class="card-value">VI Semester</div>
+                  <div class="card-meta-row">
+                    <span>Jan - May 2026</span>
+                    <span class="trend-positive">● Active</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Total Credits</div>
+                    <div class="card-icon-pill">📚</div>
+                  </div>
+                  <div class="card-value">22</div>
+                  <div class="card-meta-row">
+                    <span>This semester</span>
+                    <span class="trend-positive">● On track</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">CGPA</div>
+                    <div class="card-icon-pill">⭐</div>
+                  </div>
+                  <div class="card-value">8.4</div>
+                  <div class="card-meta-row">
+                    <span>Cumulative</span>
+                    <span class="trend-positive">▲ +0.3</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Assignments Due</div>
+                    <div class="card-icon-pill">📝</div>
+                  </div>
+                  <div class="card-value">3</div>
+                  <div class="card-meta-row">
+                    <span>This week</span>
+                    <span class="trend-warning" style="color: var(--warning);">● Pending</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Current Courses</div>
+                  <div class="panel-actions">
+                    <span class="badge">Download timetable</span>
+                  </div>
+                </div>
+                <div class="table-wrapper">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Course Code</th>
+                        <th>Course Name</th>
+                        <th>Credits</th>
+                        <th>Faculty</th>
+                        <th>Schedule</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>CSE601</td>
+                        <td>Design &amp; Analysis of Algorithms</td>
+                        <td>4</td>
+                        <td>Dr. Ramesh Kumar</td>
+                        <td>Mon, Wed 9:00-10:30</td>
+                      </tr>
+                      <tr>
+                        <td>CSE603</td>
+                        <td>Operating Systems</td>
+                        <td>4</td>
+                        <td>Prof. Priya Sharma</td>
+                        <td>Tue, Thu 10:30-12:00</td>
+                      </tr>
+                      <tr>
+                        <td>CSE605</td>
+                        <td>Database Management Systems</td>
+                        <td>4</td>
+                        <td>Dr. Amit Patel</td>
+                        <td>Mon, Wed 2:00-3:30</td>
+                      </tr>
+                      <tr>
+                        <td>CSE607</td>
+                        <td>Computer Networks</td>
+                        <td>3</td>
+                        <td>Prof. Sunil Rao</td>
+                        <td>Fri 9:00-12:00</td>
+                      </tr>
+                      <tr>
+                        <td>CSE609</td>
+                        <td>Software Engineering</td>
+                        <td>3</td>
+                        <td>Dr. Kavita Singh</td>
+                        <td>Tue, Thu 2:00-3:30</td>
+                      </tr>
+                      <tr>
+                        <td>CSE611</td>
+                        <td>Web Technologies Lab</td>
+                        <td>2</td>
+                        <td>Prof. Anil Mehta</td>
+                        <td>Wed 3:30-5:30</td>
+                      </tr>
+                      <tr>
+                        <td>CSE613</td>
+                        <td>Operating Systems Lab</td>
+                        <td>2</td>
+                        <td>Prof. Priya Sharma</td>
+                        <td>Fri 2:00-4:00</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Attendance Content -->
+            <div id="student-attendance-content" class="content-section">
+              <div class="section-header">
+                <div class="section-title-area">
+                  <span class="badge-role student"><span class="chip-dot"></span> Student</span>
+                  <div>
+                    <div class="section-title">Attendance</div>
+                    <div class="section-subtitle">Track your attendance across all subjects.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-grid">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Overall Attendance</div>
+                    <div class="card-icon-pill">📊</div>
+                  </div>
+                  <div class="card-value">93.2%</div>
+                  <div class="card-meta-row">
+                    <span>Min required: 75%</span>
+                    <span class="trend-positive">▲ +3.4%</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Classes Attended</div>
+                    <div class="card-icon-pill">✅</div>
+                  </div>
+                  <div class="card-value">186 / 200</div>
+                  <div class="card-meta-row">
+                    <span>This semester</span>
+                    <span class="trend-positive">● Good</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Absent Days</div>
+                    <div class="card-icon-pill">❌</div>
+                  </div>
+                  <div class="card-value">14</div>
+                  <div class="card-meta-row">
+                    <span>Total absences</span>
+                    <span class="trend-positive">● Within limit</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Eligibility Status</div>
+                    <div class="card-icon-pill">🎯</div>
+                  </div>
+                  <div class="card-value">Eligible</div>
+                  <div class="card-meta-row">
+                    <span>For all exams</span>
+                    <span class="trend-positive">● Clear</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Subject-wise Attendance Details</div>
+                  <div class="panel-actions">
+                    <span class="badge">Request correction</span>
+                  </div>
+                </div>
+                <div class="table-wrapper">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Subject</th>
+                        <th>Attended</th>
+                        <th>Total</th>
+                        <th>Percentage</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Algorithms</td>
+                        <td>48</td>
+                        <td>50</td>
+                        <td>96%</td>
+                        <td><span class="status-pill success"><span class="status-dot"></span> Excellent</span></td>
+                      </tr>
+                      <tr>
+                        <td>Operating Systems</td>
+                        <td>42</td>
+                        <td>48</td>
+                        <td>87.5%</td>
+                        <td><span class="status-pill success"><span class="status-dot"></span> Good</span></td>
+                      </tr>
+                      <tr>
+                        <td>DBMS</td>
+                        <td>45</td>
+                        <td>50</td>
+                        <td>90%</td>
+                        <td><span class="status-pill success"><span class="status-dot"></span> Good</span></td>
+                      </tr>
+                      <tr>
+                        <td>Computer Networks</td>
+                        <td>28</td>
+                        <td>30</td>
+                        <td>93.3%</td>
+                        <td><span class="status-pill success"><span class="status-dot"></span> Excellent</span></td>
+                      </tr>
+                      <tr>
+                        <td>Software Engineering</td>
+                        <td>40</td>
+                        <td>45</td>
+                        <td>88.9%</td>
+                        <td><span class="status-pill success"><span class="status-dot"></span> Good</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Exams Content -->
+            <div id="student-exams-content" class="content-section">
+              <div class="section-header">
+                <div class="section-title-area">
+                  <span class="badge-role student"><span class="chip-dot"></span> Student</span>
+                  <div>
+                    <div class="section-title">Examinations</div>
+                    <div class="section-subtitle">Exam schedules, results, and grade cards.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="alerts-grid">
+                <div class="alert-banner alert-warning">
+                  <div class="alert-icon">📅</div>
+                  <div class="alert-content">
+                    <div class="alert-title">Upcoming Exam</div>
+                    <div class="alert-text">End-semester exams start from <strong>15 Feb 2026</strong>.</div>
+                  </div>
+                </div>
+                <div class="alert-banner alert-danger">
+                  <div class="alert-icon">⏰</div>
+                  <div class="alert-content">
+                    <div class="alert-title">Registration Deadline</div>
+                    <div class="alert-text">Regular exam registration closes in <strong>3 days</strong>.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-grid">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Upcoming Exams</div>
+                    <div class="card-icon-pill">📝</div>
+                  </div>
+                  <div class="card-value">6</div>
+                  <div class="card-meta-row">
+                    <span>This semester</span>
+                    <span class="trend-warning" style="color: var(--warning);">● Prepare</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Results Published</div>
+                    <div class="card-icon-pill">📊</div>
+                  </div>
+                  <div class="card-value">4</div>
+                  <div class="card-meta-row">
+                    <span>Internal assessments</span>
+                    <span class="trend-positive">● View results</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">CGPA</div>
+                    <div class="card-icon-pill">⭐</div>
+                  </div>
+                  <div class="card-value">8.4</div>
+                  <div class="card-meta-row">
+                    <span>Current</span>
+                    <span class="trend-positive">▲ +0.3</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Exam Eligibility</div>
+                    <div class="card-icon-pill">✅</div>
+                  </div>
+                  <div class="card-value">100%</div>
+                  <div class="card-meta-row">
+                    <span>All subjects</span>
+                    <span class="trend-positive">● Eligible</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="split-layout">
+                <div class="panel">
+                  <div class="panel-header">
+                    <div class="panel-title">Exam Schedule</div>
+                    <div class="panel-actions">
+                      <span class="badge">Download PDF</span>
+                    </div>
+                  </div>
+                  <div class="table-wrapper">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Date</th>
+                          <th>Subject</th>
+                          <th>Time</th>
+                          <th>Venue</th>
+                          <th>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>15 Feb 2026</td>
+                          <td>Algorithms</td>
+                          <td>9:00 AM - 12:00 PM</td>
+                          <td>Hall A-101</td>
+                          <td><span class="status-pill warning"><span class="status-dot"></span> Upcoming</span></td>
+                        </tr>
+                        <tr>
+                          <td>17 Feb 2026</td>
+                          <td>Operating Systems</td>
+                          <td>9:00 AM - 12:00 PM</td>
+                          <td>Hall A-102</td>
+                          <td><span class="status-pill warning"><span class="status-dot"></span> Upcoming</span></td>
+                        </tr>
+                        <tr>
+                          <td>19 Feb 2026</td>
+                          <td>DBMS</td>
+                          <td>2:00 PM - 5:00 PM</td>
+                          <td>Hall A-103</td>
+                          <td><span class="status-pill warning"><span class="status-dot"></span> Upcoming</span></td>
+                        </tr>
+                        <tr>
+                          <td>22 Feb 2026</td>
+                          <td>Computer Networks</td>
+                          <td>9:00 AM - 12:00 PM</td>
+                          <td>Hall A-101</td>
+                          <td><span class="status-pill warning"><span class="status-dot"></span> Upcoming</span></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="panel">
+                  <div class="panel-header">
+                    <div class="panel-title">Recent Results</div>
+                    <div class="panel-actions">
+                      <span class="badge">View grade card</span>
+                    </div>
+                  </div>
+                  <div class="table-wrapper">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Subject</th>
+                          <th>IA-1</th>
+                          <th>IA-2</th>
+                          <th>IA-3</th>
+                          <th>Average</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>Algorithms</td>
+                          <td>78</td>
+                          <td>83</td>
+                          <td>86</td>
+                          <td><strong>82.3</strong></td>
+                        </tr>
+                        <tr>
+                          <td>OS</td>
+                          <td>75</td>
+                          <td>80</td>
+                          <td>82</td>
+                          <td><strong>79.0</strong></td>
+                        </tr>
+                        <tr>
+                          <td>DBMS</td>
+                          <td>72</td>
+                          <td>78</td>
+                          <td>81</td>
+                          <td><strong>77.0</strong></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fees Content -->
+            <div id="student-fees-content" class="content-section">
+              <div class="section-header">
+                <div class="section-title-area">
+                  <span class="badge-role student"><span class="chip-dot"></span> Student</span>
+                  <div>
+                    <div class="section-title">Fee Management</div>
+                    <div class="section-subtitle">View fee status, payment history, and receipts.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-grid">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Total Fee</div>
+                    <div class="card-icon-pill">💰</div>
+                  </div>
+                  <div class="card-value">₹ 1,60,000</div>
+                  <div class="card-meta-row">
+                    <span>Annual</span>
+                    <span class="trend-positive">● 2025-26</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Paid</div>
+                    <div class="card-icon-pill">✅</div>
+                  </div>
+                  <div class="card-value">₹ 1,40,000</div>
+                  <div class="card-meta-row">
+                    <span>87.5%</span>
+                    <span class="trend-positive">● Cleared</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Pending</div>
+                    <div class="card-icon-pill">⏳</div>
+                  </div>
+                  <div class="card-value">₹ 20,000</div>
+                  <div class="card-meta-row">
+                    <span>Due: 28 Jan</span>
+                    <span class="trend-warning" style="color: var(--warning);">● Due soon</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Payment Status</div>
+                    <div class="card-icon-pill">📋</div>
+                  </div>
+                  <div class="card-value">Partial</div>
+                  <div class="card-meta-row">
+                    <span>2 installments</span>
+                    <span class="trend-warning" style="color: var(--warning);">● 1 pending</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Fee Payment History</div>
+                  <div class="panel-actions">
+                    <span class="badge">Download receipts</span>
+                  </div>
+                </div>
+                <div class="table-wrapper">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Description</th>
+                        <th>Amount</th>
+                        <th>Payment Mode</th>
+                        <th>Receipt</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>15 Jul 2025</td>
+                        <td>Tuition Fee - Installment 1</td>
+                        <td>₹ 80,000</td>
+                        <td>Online Transfer</td>
+                        <td><button class="btn btn-ghost" style="font-size: 11px;">Download</button></td>
+                        <td><span class="status-pill success"><span class="status-dot"></span> Paid</span></td>
+                      </tr>
+                      <tr>
+                        <td>15 Oct 2025</td>
+                        <td>Tuition Fee - Installment 2</td>
+                        <td>₹ 60,000</td>
+                        <td>Online Transfer</td>
+                        <td><button class="btn btn-ghost" style="font-size: 11px;">Download</button></td>
+                        <td><span class="status-pill success"><span class="status-dot"></span> Paid</span></td>
+                      </tr>
+                      <tr>
+                        <td>28 Jan 2026</td>
+                        <td>Tuition Fee - Installment 3</td>
+                        <td>₹ 20,000</td>
+                        <td>-</td>
+                        <td>-</td>
+                        <td><span class="status-pill warning"><span class="status-dot"></span> Pending</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Library Content -->
+            <div id="student-library-content" class="content-section">
+              <div class="section-header">
+                <div class="section-title-area">
+                  <span class="badge-role student"><span class="chip-dot"></span> Student</span>
+                  <div>
+                    <div class="section-title">Library</div>
+                    <div class="section-subtitle">Browse books, manage borrowings, and access digital resources.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-grid">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Books Issued</div>
+                    <div class="card-icon-pill">📚</div>
+                  </div>
+                  <div class="card-value">3</div>
+                  <div class="card-meta-row">
+                    <span>Currently</span>
+                    <span class="trend-positive">● Active</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Due Soon</div>
+                    <div class="card-icon-pill">⏰</div>
+                  </div>
+                  <div class="card-value">1</div>
+                  <div class="card-meta-row">
+                    <span>Within 3 days</span>
+                    <span class="trend-warning" style="color: var(--warning);">● Renew</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Total Borrowed</div>
+                    <div class="card-icon-pill">📖</div>
+                  </div>
+                  <div class="card-value">12</div>
+                  <div class="card-meta-row">
+                    <span>This semester</span>
+                    <span class="trend-positive">● Good</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Fines</div>
+                    <div class="card-icon-pill">💳</div>
+                  </div>
+                  <div class="card-value">₹ 0</div>
+                  <div class="card-meta-row">
+                    <span>No pending</span>
+                    <span class="trend-positive">● Clear</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="split-layout">
+                <div class="panel">
+                  <div class="panel-header">
+                    <div class="panel-title">Currently Issued Books</div>
+                    <div class="panel-actions">
+                      <span class="badge">Renew / Return</span>
+                    </div>
+                  </div>
+                  <div class="table-wrapper">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Book Title</th>
+                          <th>Author</th>
+                          <th>Issue Date</th>
+                          <th>Due Date</th>
+                          <th>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>Introduction to Algorithms</td>
+                          <td>Cormen et al.</td>
+                          <td>10 Jan 2026</td>
+                          <td>24 Jan 2026</td>
+                          <td><span class="status-pill warning"><span class="status-dot"></span> Due soon</span></td>
+                        </tr>
+                        <tr>
+                          <td>Operating System Concepts</td>
+                          <td>Silberschatz</td>
+                          <td>15 Jan 2026</td>
+                          <td>29 Jan 2026</td>
+                          <td><span class="status-pill success"><span class="status-dot"></span> Active</span></td>
+                        </tr>
+                        <tr>
+                          <td>Database System Concepts</td>
+                          <td>Silberschatz</td>
+                          <td>12 Jan 2026</td>
+                          <td>26 Jan 2026</td>
+                          <td><span class="status-pill success"><span class="status-dot"></span> Active</span></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="panel">
+                  <div class="panel-header">
+                    <div class="panel-title">Search Library</div>
+                    <div class="panel-actions">
+                      <span class="badge">Digital resources</span>
+                    </div>
+                  </div>
+                  <form class="panel-form">
+                    <div class="form-group">
+                      <label class="form-label" for="bookSearch">Search Books</label>
+                      <input id="bookSearch" class="form-input" type="text" placeholder="Enter book title, author, or ISBN" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="bookCategory">Category</label>
+                      <select id="bookCategory">
+                        <option>All Categories</option>
+                        <option>Computer Science</option>
+                        <option>Engineering</option>
+                        <option>Mathematics</option>
+                        <option>Reference</option>
+                      </select>
+                    </div>
+                    <button type="button" class="btn btn-primary" style="grid-column: span 2; padding-inline: 14px; font-size: 12px;">
+                      Search Library
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <!-- Notifications Content -->
+            <div id="student-notifications-content" class="content-section">
+              <div class="section-header">
+                <div class="section-title-area">
+                  <span class="badge-role student"><span class="chip-dot"></span> Student</span>
+                  <div>
+                    <div class="section-title">Notifications</div>
+                    <div class="section-subtitle">Stay updated with college announcements and messages.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-grid">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Unread</div>
+                    <div class="card-icon-pill">🔔</div>
+                  </div>
+                  <div class="card-value">5</div>
+                  <div class="card-meta-row">
+                    <span>New messages</span>
+                    <span class="trend-negative">● 1 urgent</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">From Faculty</div>
+                    <div class="card-icon-pill">📘</div>
+                  </div>
+                  <div class="card-value">3</div>
+                  <div class="card-meta-row">
+                    <span>Unread</span>
+                    <span class="trend-positive">● View</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Announcements</div>
+                    <div class="card-icon-pill">📢</div>
+                  </div>
+                  <div class="card-value">8</div>
+                  <div class="card-meta-row">
+                    <span>This month</span>
+                    <span class="trend-positive">● Active</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Total</div>
+                    <div class="card-icon-pill">📬</div>
+                  </div>
+                  <div class="card-value">42</div>
+                  <div class="card-meta-row">
+                    <span>All notifications</span>
+                    <span class="trend-positive">● Archive</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Recent Notifications</div>
+                  <div class="panel-actions">
+                    <span class="badge">Mark all as read</span>
+                  </div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 10px; padding: 8px;">
+                  <div class="alert-banner alert-danger">
+                    <div class="alert-icon">🚨</div>
+                    <div class="alert-content">
+                      <div class="alert-title">Urgent: Exam Registration Deadline</div>
+                      <div class="alert-text">Regular exam registration closes in 3 days. Register now to avoid late fees.</div>
+                      <div style="font-size: 10px; color: var(--text-muted); margin-top: 4px;">2 hours ago</div>
+                    </div>
+                  </div>
+                  <div class="alert-banner alert-warning">
+                    <div class="alert-icon">💳</div>
+                    <div class="alert-content">
+                      <div class="alert-title">Fee Reminder</div>
+                      <div class="alert-text">Second installment of tuition fee is due by 28 Jan 2026.</div>
+                      <div style="font-size: 10px; color: var(--text-muted); margin-top: 4px;">1 day ago</div>
+                    </div>
+                  </div>
+                  <div class="alert-banner alert-success">
+                    <div class="alert-icon">✅</div>
+                    <div class="alert-content">
+                      <div class="alert-title">Assignment Submission Confirmed</div>
+                      <div class="alert-text">Your submission for Algorithms Assignment 3 has been received.</div>
+                      <div style="font-size: 10px; color: var(--text-muted); margin-top: 4px;">2 days ago</div>
+                    </div>
+                  </div>
+                  <div class="alert-banner" style="background: rgba(59, 130, 246, 0.08); border-color: #3b82f6;">
+                    <div class="alert-icon">📚</div>
+                    <div class="alert-content">
+                      <div class="alert-title">New Library Book Available</div>
+                      <div class="alert-text">"Machine Learning: A Probabilistic Perspective" is now available for issue.</div>
+                      <div style="font-size: 10px; color: var(--text-muted); margin-top: 4px;">3 days ago</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Profile Content -->
+            <div id="student-profile-content" class="content-section">
+              <div class="section-header">
+                <div class="section-title-area">
+                  <span class="badge-role student"><span class="chip-dot"></span> Student</span>
+                  <div>
+                    <div class="section-title">Profile</div>
+                    <div class="section-subtitle">Manage your personal information and account settings.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="split-layout">
+                <div class="panel">
+                  <div class="panel-header">
+                    <div class="panel-title">Personal Information</div>
+                    <div class="panel-actions">
+                      <span class="badge">Edit profile</span>
+                    </div>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 12px; padding: 8px;">
+                    <div style="display: flex; align-items: center; gap: 12px; padding: 12px; background: #f9fafb; border-radius: 10px;">
+                      <div style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; font-weight: 600;">RS</div>
+                      <div>
+                        <div style="font-weight: 600; font-size: 14px;">Riya Sharma</div>
+                        <div style="font-size: 12px; color: var(--text-muted);">21CSE014 • B.Tech CSE</div>
+                      </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                      <div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">Registration No.</div>
+                        <div style="font-weight: 500; font-size: 13px;">21CSE014</div>
+                      </div>
+                      <div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">Email</div>
+                        <div style="font-weight: 500; font-size: 13px;">riya.sharma@kct.edu</div>
+                      </div>
+                      <div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">Phone</div>
+                        <div style="font-weight: 500; font-size: 13px;">+91 98765 43210</div>
+                      </div>
+                      <div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">Date of Birth</div>
+                        <div style="font-weight: 500; font-size: 13px;">15 Mar 2003</div>
+                      </div>
+                      <div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">Program</div>
+                        <div style="font-weight: 500; font-size: 13px;">B.Tech Computer Science</div>
+                      </div>
+                      <div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">Semester</div>
+                        <div style="font-weight: 500; font-size: 13px;">VI (Sixth)</div>
+                      </div>
+                      <div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">Academic Year</div>
+                        <div style="font-weight: 500; font-size: 13px;">2025-26</div>
+                      </div>
+                      <div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">CGPA</div>
+                        <div style="font-weight: 500; font-size: 13px;">8.4</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="panel">
+                  <div class="panel-header">
+                    <div class="panel-title">Account Settings</div>
+                    <div class="panel-actions">
+                      <span class="badge">Security</span>
+                    </div>
+                  </div>
+                  <form class="panel-form">
+                    <div class="form-group">
+                      <label class="form-label" for="profilePassword">Change Password</label>
+                      <input id="profilePassword" class="form-input" type="password" placeholder="Enter new password" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="profileConfirmPassword">Confirm Password</label>
+                      <input id="profileConfirmPassword" class="form-input" type="password" placeholder="Confirm new password" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="profilePhone">Phone Number</label>
+                      <input id="profilePhone" class="form-input" type="tel" placeholder="+91 98765 43210" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="profileAddress">Address</label>
+                      <textarea id="profileAddress" placeholder="Enter your address" style="grid-column: span 2;"></textarea>
+                    </div>
+                    <div class="panel-footer">
+                      <span class="hint">Changes will be saved automatically</span>
+                      <button type="button" class="btn btn-primary" style="padding-inline: 14px; font-size: 12px;">
+                        Save Changes
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- FACULTY DASHBOARD -->
+          <div id="facultyDashboard" class="dashboard-screen" aria-label="Faculty Dashboard">
+            <!-- Dashboard Content -->
+            <div id="faculty-dashboard-content" class="content-section active">
+            <div class="section-header">
+              <div class="section-title-area">
+                <span class="badge-role faculty">
+                  <span class="chip-dot"></span> Faculty
+                </span>
+                <div>
+                  <div class="section-title">Faculty Workspace</div>
+                  <div class="section-subtitle">Manage courses, mark attendance, upload assignments.</div>
+                </div>
+              </div>
+              <div class="section-actions">
+                <div class="chip">
+                  <span class="chip-dot"></span>
+                  Department of Computer Science
+                </div>
+                <div class="chip chip-muted">
+                  <span class="chip-dot"></span>
+                  4 active courses • 120 students
+                </div>
+              </div>
+            </div>
+
+            <div class="alerts-grid">
+              <div class="alert-banner alert-success">
+                <div class="alert-icon">📈</div>
+                <div class="alert-content">
+                  <div class="alert-title">Attendance updated</div>
+                  <div class="alert-text">Attendance synced for all classes conducted today.</div>
+                </div>
+              </div>
+              <div class="alert-banner alert-warning">
+                <div class="alert-icon">⏰</div>
+                <div class="alert-content">
+                  <div class="alert-title">Pending assignment evaluation</div>
+                  <div class="alert-text">32 submissions pending review for OS – Lab.</div>
+                </div>
+              </div>
+              <div class="alert-banner alert-danger">
+                <div class="alert-icon">⚠️</div>
+                <div class="alert-content">
+                  <div class="alert-title">Low attendance list</div>
+                  <div class="alert-text">6 students have attendance less than 60% in DBMS.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-grid">
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-label">Today’s Classes</div>
+                  <div class="card-icon-pill">📅</div>
+                </div>
+                <div class="card-value">3</div>
+                <div class="card-meta-row">
+                  <span>9:00 AM – 1:00 PM</span>
+                  <span class="trend-positive">● schedule stable</span>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-label">Attendance Marked</div>
+                  <div class="card-icon-pill">✅</div>
+                </div>
+                <div class="card-value">2 / 3</div>
+                <div class="card-meta-row">
+                  <span>1 section pending</span>
+                  <span class="trend-warning" style="color: var(--warning);">Mark within 4 hrs</span>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-label">Assignments Live</div>
+                  <div class="card-icon-pill">📂</div>
+                </div>
+                <div class="card-value">4</div>
+                <div class="card-meta-row">
+                  <span>2 close this week</span>
+                  <span class="trend-positive">● good progress</span>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-label">New Messages</div>
+                  <div class="card-icon-pill">✉️</div>
+                </div>
+                <div class="card-value">7</div>
+                <div class="card-meta-row">
+                  <span>Student queries</span>
+                  <span class="trend-negative">● 2 overdue</span>
+                </div>
+              </div>
+
+              <!-- Course list card -->
+              <div class="card chart-card">
+                <div class="card-header">
+                  <div class="card-label">Course Load Distribution</div>
+                  <div style="font-size: 11px; color: var(--text-muted);">Current semester</div>
+                </div>
+                <div class="chart-bar-row">
+                  <span>Algorithms</span>
+                  <div class="chart-bar">
+                    <div class="chart-bar-fill" style="width: 80%;"></div>
+                  </div>
+                  <span>60 students</span>
+                </div>
+                <div class="chart-bar-row">
+                  <span>OS – Theory</span>
+                  <div class="chart-bar">
+                    <div class="chart-bar-fill" style="width: 65%;"></div>
+                  </div>
+                  <span>45 students</span>
+                </div>
+                <div class="chart-bar-row">
+                  <span>OS – Lab</span>
+                  <div class="chart-bar">
+                    <div class="chart-bar-fill" style="width: 55%;"></div>
+                  </div>
+                  <span>36 students</span>
+                </div>
+              </div>
+
+              <div class="card chart-card">
+                <div class="card-header">
+                  <div class="card-label">Assignment Submission Rate</div>
+                  <div style="font-size: 11px; color: var(--text-muted);">Last 4 assignments</div>
+                </div>
+                <div class="chart-bar-row">
+                  <span>A1</span>
+                  <div class="chart-bar">
+                    <div class="chart-bar-fill" style="width: 96%; background: linear-gradient(90deg, #22c55e, #14b8a6);"></div>
+                  </div>
+                  <span>96%</span>
+                </div>
+                <div class="chart-bar-row">
+                  <span>A2</span>
+                  <div class="chart-bar">
+                    <div class="chart-bar-fill" style="width: 89%; background: linear-gradient(90deg, #6366f1, #ec4899);"></div>
+                  </div>
+                  <span>89%</span>
+                </div>
+                <div class="chart-bar-row">
+                  <span>A3</span>
+                  <div class="chart-bar">
+                    <div class="chart-bar-fill" style="width: 72%; background: linear-gradient(90deg, #f97316, #22c55e);"></div>
+                  </div>
+                  <span>72%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Faculty tables & forms -->
+            <div class="split-layout">
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Course-wise Student List</div>
+                  <div class="panel-actions">
+                    <span class="badge">Download as CSV</span>
+                  </div>
+                </div>
+                <div class="table-wrapper">
+                  <table aria-label="Faculty course student list">
+                    <thead>
+                      <tr>
+                        <th>Reg. No.</th>
+                        <th>Student Name</th>
+                        <th>Course</th>
+                        <th>Attendance</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>21CSE014</td>
+                        <td>Riya Sharma</td>
+                        <td>OS – Theory</td>
+                        <td>95%</td>
+                        <td>
+                          <button class="btn btn-ghost" type="button" style="font-size: 11px;">View</button>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>21CSE028</td>
+                        <td>Aarav Mehta</td>
+                        <td>OS – Theory</td>
+                        <td>68%</td>
+                        <td>
+                          <button class="btn btn-ghost" type="button" style="font-size: 11px;">Warn</button>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>21CSE034</td>
+                        <td>Sara Khan</td>
+                        <td>Algorithms</td>
+                        <td>88%</td>
+                        <td>
+                          <button class="btn btn-ghost" type="button" style="font-size: 11px;">View</button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">New Assignment Upload</div>
+                  <div class="panel-actions">
+                    <span class="badge">Auto notify students</span>
+                  </div>
+                </div>
+
+                <form class="panel-form">
+                  <div class="form-group">
+                    <label class="form-label" for="assignCourse">Course</label>
+                    <select id="assignCourse">
+                      <option>Algorithms</option>
+                      <option>OS – Theory</option>
+                      <option>OS – Lab</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="assignTitle">Title</label>
+                    <input id="assignTitle" class="form-input" type="text" placeholder="Eg. Disk Scheduling Algorithms" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="assignDue">Due Date</label>
+                    <input id="assignDue" class="form-input" type="date" required />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="assignMarks">Max Marks</label>
+                    <input id="assignMarks" class="form-input" type="number" min="10" max="100" step="5" required />
+                  </div>
+                  <textarea placeholder="Brief description, submission instructions and resources..."></textarea>
+
+                  <div class="panel-footer">
+                    <span class="hint">Files can be attached from the LMS or cloud storage.</span>
+                    <button type="button" class="btn btn-primary" style="padding-inline: 14px; font-size: 12px;">
+                      Publish Assignment
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+            </div>
+
+            <!-- Faculty Academics Content -->
+            <div id="faculty-academics-content" class="content-section">
+              <div class="section-header">
+                <div class="section-title-area">
+                  <span class="badge-role faculty"><span class="chip-dot"></span> Faculty</span>
+                  <div>
+                    <div class="section-title">Course Management</div>
+                    <div class="section-subtitle">Manage your courses, syllabus, and teaching materials.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-grid">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Active Courses</div>
+                    <div class="card-icon-pill">📚</div>
+                  </div>
+                  <div class="card-value">4</div>
+                  <div class="card-meta-row">
+                    <span>This semester</span>
+                    <span class="trend-positive">● Active</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Total Students</div>
+                    <div class="card-icon-pill">👥</div>
+                  </div>
+                  <div class="card-value">120</div>
+                  <div class="card-meta-row">
+                    <span>Across all courses</span>
+                    <span class="trend-positive">● Enrolled</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Assignments</div>
+                    <div class="card-icon-pill">📝</div>
+                  </div>
+                  <div class="card-value">8</div>
+                  <div class="card-meta-row">
+                    <span>This semester</span>
+                    <span class="trend-positive">● Published</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Pending Evaluations</div>
+                    <div class="card-icon-pill">⏳</div>
+                  </div>
+                  <div class="card-value">32</div>
+                  <div class="card-meta-row">
+                    <span>Submissions</span>
+                    <span class="trend-warning" style="color: var(--warning);">● Review</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">My Courses</div>
+                  <div class="panel-actions">
+                    <span class="badge">Add new course</span>
+                  </div>
+                </div>
+                <div class="table-wrapper">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Course Code</th>
+                        <th>Course Name</th>
+                        <th>Credits</th>
+                        <th>Students</th>
+                        <th>Schedule</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>CSE601</td>
+                        <td>Design &amp; Analysis of Algorithms</td>
+                        <td>4</td>
+                        <td>60</td>
+                        <td>Mon, Wed 9:00-10:30</td>
+                        <td><button class="btn btn-ghost" style="font-size: 11px;">Manage</button></td>
+                      </tr>
+                      <tr>
+                        <td>CSE603</td>
+                        <td>Operating Systems</td>
+                        <td>4</td>
+                        <td>45</td>
+                        <td>Tue, Thu 10:30-12:00</td>
+                        <td><button class="btn btn-ghost" style="font-size: 11px;">Manage</button></td>
+                      </tr>
+                      <tr>
+                        <td>CSE605</td>
+                        <td>Database Management Systems</td>
+                        <td>4</td>
+                        <td>50</td>
+                        <td>Mon, Wed 2:00-3:30</td>
+                        <td><button class="btn btn-ghost" style="font-size: 11px;">Manage</button></td>
+                      </tr>
+                      <tr>
+                        <td>CSE607</td>
+                        <td>OS Lab</td>
+                        <td>2</td>
+                        <td>36</td>
+                        <td>Fri 2:00-4:00</td>
+                        <td><button class="btn btn-ghost" style="font-size: 11px;">Manage</button></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Faculty Attendance Content -->
+            <div id="faculty-attendance-content" class="content-section">
+              <div class="section-header">
+                <div class="section-title-area">
+                  <span class="badge-role faculty"><span class="chip-dot"></span> Faculty</span>
+                  <div>
+                    <div class="section-title">Attendance Management</div>
+                    <div class="section-subtitle">Mark and manage student attendance for your classes.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-grid">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Today's Classes</div>
+                    <div class="card-icon-pill">📅</div>
+                  </div>
+                  <div class="card-value">3</div>
+                  <div class="card-meta-row">
+                    <span>To mark</span>
+                    <span class="trend-warning" style="color: var(--warning);">● Pending</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Marked Today</div>
+                    <div class="card-icon-pill">✅</div>
+                  </div>
+                  <div class="card-value">2 / 3</div>
+                  <div class="card-meta-row">
+                    <span>Classes</span>
+                    <span class="trend-positive">● Progress</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Low Attendance</div>
+                    <div class="card-icon-pill">⚠️</div>
+                  </div>
+                  <div class="card-value">6</div>
+                  <div class="card-meta-row">
+                    <span>Students</span>
+                    <span class="trend-negative">● &lt;60%</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Average Attendance</div>
+                    <div class="card-icon-pill">📊</div>
+                  </div>
+                  <div class="card-value">85.2%</div>
+                  <div class="card-meta-row">
+                    <span>This semester</span>
+                    <span class="trend-positive">● Good</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Mark Attendance</div>
+                  <div class="panel-actions">
+                    <span class="badge">Quick mark</span>
+                  </div>
+                </div>
+                <div style="padding: 12px;">
+                  <form class="panel-form">
+                    <div class="form-group">
+                      <label class="form-label" for="attendanceCourse">Select Course</label>
+                      <select id="attendanceCourse">
+                        <option>Algorithms (CSE601)</option>
+                        <option>Operating Systems (CSE603)</option>
+                        <option>DBMS (CSE605)</option>
+                        <option>OS Lab (CSE607)</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="attendanceDate">Date</label>
+                      <input id="attendanceDate" class="form-input" type="date" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="attendanceTime">Time Slot</label>
+                      <select id="attendanceTime">
+                        <option>9:00 AM - 10:30 AM</option>
+                        <option>10:30 AM - 12:00 PM</option>
+                        <option>2:00 PM - 3:30 PM</option>
+                        <option>3:30 PM - 5:00 PM</option>
+                      </select>
+                    </div>
+                    <div class="panel-footer">
+                      <span class="hint">Select course and date to view student list for marking</span>
+                      <button type="button" class="btn btn-primary" style="padding-inline: 14px; font-size: 12px;">
+                        Open Attendance Sheet
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <!-- Faculty Exams Content -->
+            <div id="faculty-exams-content" class="content-section">
+              <div class="section-header">
+                <div class="section-title-area">
+                  <span class="badge-role faculty"><span class="chip-dot"></span> Faculty</span>
+                  <div>
+                    <div class="section-title">Examination Management</div>
+                    <div class="section-subtitle">Create exams, evaluate papers, and publish results.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-grid">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Upcoming Exams</div>
+                    <div class="card-icon-pill">📝</div>
+                  </div>
+                  <div class="card-value">2</div>
+                  <div class="card-meta-row">
+                    <span>To conduct</span>
+                    <span class="trend-warning" style="color: var(--warning);">● Prepare</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Papers to Evaluate</div>
+                    <div class="card-icon-pill">📄</div>
+                  </div>
+                  <div class="card-value">45</div>
+                  <div class="card-meta-row">
+                    <span>Pending</span>
+                    <span class="trend-negative">● Urgent</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Results Published</div>
+                    <div class="card-icon-pill">✅</div>
+                  </div>
+                  <div class="card-value">6</div>
+                  <div class="card-meta-row">
+                    <span>This semester</span>
+                    <span class="trend-positive">● Complete</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Average Score</div>
+                    <div class="card-icon-pill">📊</div>
+                  </div>
+                  <div class="card-value">78.5%</div>
+                  <div class="card-meta-row">
+                    <span>All courses</span>
+                    <span class="trend-positive">● Good</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="split-layout">
+                <div class="panel">
+                  <div class="panel-header">
+                    <div class="panel-title">Exam Schedule</div>
+                    <div class="panel-actions">
+                      <span class="badge">Create exam</span>
+                    </div>
+                  </div>
+                  <div class="table-wrapper">
+                    <table>
+                      <thead>
+                        <tr>
+                          <th>Date</th>
+                          <th>Course</th>
+                          <th>Type</th>
+                          <th>Students</th>
+                          <th>Status</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td>15 Feb 2026</td>
+                          <td>Algorithms</td>
+                          <td>End-semester</td>
+                          <td>60</td>
+                          <td><span class="status-pill warning"><span class="status-dot"></span> Scheduled</span></td>
+                        </tr>
+                        <tr>
+                          <td>17 Feb 2026</td>
+                          <td>Operating Systems</td>
+                          <td>End-semester</td>
+                          <td>45</td>
+                          <td><span class="status-pill warning"><span class="status-dot"></span> Scheduled</span></td>
+                        </tr>
+                        <tr>
+                          <td>20 Jan 2026</td>
+                          <td>DBMS</td>
+                          <td>Internal Assessment</td>
+                          <td>50</td>
+                          <td><span class="status-pill success"><span class="status-dot"></span> Completed</span></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="panel">
+                  <div class="panel-header">
+                    <div class="panel-title">Create New Exam</div>
+                    <div class="panel-actions">
+                      <span class="badge">Exam portal</span>
+                    </div>
+                  </div>
+                  <form class="panel-form">
+                    <div class="form-group">
+                      <label class="form-label" for="examCourse">Course</label>
+                      <select id="examCourse">
+                        <option>Algorithms</option>
+                        <option>Operating Systems</option>
+                        <option>DBMS</option>
+                        <option>OS Lab</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="examType">Exam Type</label>
+                      <select id="examType">
+                        <option>Internal Assessment</option>
+                        <option>Mid-semester</option>
+                        <option>End-semester</option>
+                        <option>Quiz</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="examDate">Date</label>
+                      <input id="examDate" class="form-input" type="date" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="examMarks">Max Marks</label>
+                      <input id="examMarks" class="form-input" type="number" placeholder="100" />
+                    </div>
+                    <div class="panel-footer">
+                      <span class="hint">Schedule exams and notify students automatically</span>
+                      <button type="button" class="btn btn-primary" style="padding-inline: 14px; font-size: 12px;">
+                        Schedule Exam
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <!-- Faculty Fees Content -->
+            <div id="faculty-fees-content" class="content-section">
+              <div class="section-header">
+                <div class="section-title-area">
+                  <span class="badge-role faculty"><span class="chip-dot"></span> Faculty</span>
+                  <div>
+                    <div class="section-title">Salary &amp; Benefits</div>
+                    <div class="section-subtitle">View salary statements and benefits information.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-grid">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Monthly Salary</div>
+                    <div class="card-icon-pill">💰</div>
+                  </div>
+                  <div class="card-value">₹ 85,000</div>
+                  <div class="card-meta-row">
+                    <span>Gross</span>
+                    <span class="trend-positive">● Current</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Net Salary</div>
+                    <div class="card-icon-pill">💳</div>
+                  </div>
+                  <div class="card-value">₹ 72,500</div>
+                  <div class="card-meta-row">
+                    <span>After deductions</span>
+                    <span class="trend-positive">● This month</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Leave Balance</div>
+                    <div class="card-icon-pill">🏖️</div>
+                  </div>
+                  <div class="card-value">12</div>
+                  <div class="card-meta-row">
+                    <span>Days remaining</span>
+                    <span class="trend-positive">● Available</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Benefits</div>
+                    <div class="card-icon-pill">🎁</div>
+                  </div>
+                  <div class="card-value">Active</div>
+                  <div class="card-meta-row">
+                    <span>Health, PF, etc.</span>
+                    <span class="trend-positive">● Enrolled</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Salary Statement</div>
+                  <div class="panel-actions">
+                    <span class="badge">Download payslip</span>
+                  </div>
+                </div>
+                <div class="table-wrapper">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Month</th>
+                        <th>Gross Salary</th>
+                        <th>Deductions</th>
+                        <th>Net Salary</th>
+                        <th>Status</th>
+                        <th>Payslip</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Jan 2026</td>
+                        <td>₹ 85,000</td>
+                        <td>₹ 12,500</td>
+                        <td>₹ 72,500</td>
+                        <td><span class="status-pill success"><span class="status-dot"></span> Paid</span></td>
+                        <td><button class="btn btn-ghost" style="font-size: 11px;">Download</button></td>
+                      </tr>
+                      <tr>
+                        <td>Dec 2025</td>
+                        <td>₹ 85,000</td>
+                        <td>₹ 12,500</td>
+                        <td>₹ 72,500</td>
+                        <td><span class="status-pill success"><span class="status-dot"></span> Paid</span></td>
+                        <td><button class="btn btn-ghost" style="font-size: 11px;">Download</button></td>
+                      </tr>
+                      <tr>
+                        <td>Nov 2025</td>
+                        <td>₹ 85,000</td>
+                        <td>₹ 12,500</td>
+                        <td>₹ 72,500</td>
+                        <td><span class="status-pill success"><span class="status-dot"></span> Paid</span></td>
+                        <td><button class="btn btn-ghost" style="font-size: 11px;">Download</button></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Faculty Library Content -->
+            <div id="faculty-library-content" class="content-section">
+              <div class="section-header">
+                <div class="section-title-area">
+                  <span class="badge-role faculty"><span class="chip-dot"></span> Faculty</span>
+                  <div>
+                    <div class="section-title">Library Resources</div>
+                    <div class="section-subtitle">Access books, journals, and research materials.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-grid">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Books Issued</div>
+                    <div class="card-icon-pill">📚</div>
+                  </div>
+                  <div class="card-value">5</div>
+                  <div class="card-meta-row">
+                    <span>Currently</span>
+                    <span class="trend-positive">● Active</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Research Papers</div>
+                    <div class="card-icon-pill">📄</div>
+                  </div>
+                  <div class="card-value">24</div>
+                  <div class="card-meta-row">
+                    <span>Accessed</span>
+                    <span class="trend-positive">● This month</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Digital Resources</div>
+                    <div class="card-icon-pill">💻</div>
+                  </div>
+                  <div class="card-value">Unlimited</div>
+                  <div class="card-meta-row">
+                    <span>Access</span>
+                    <span class="trend-positive">● Available</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Fines</div>
+                    <div class="card-icon-pill">💳</div>
+                  </div>
+                  <div class="card-value">₹ 0</div>
+                  <div class="card-meta-row">
+                    <span>No pending</span>
+                    <span class="trend-positive">● Clear</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Issued Books</div>
+                  <div class="panel-actions">
+                    <span class="badge">Request book</span>
+                  </div>
+                </div>
+                <div class="table-wrapper">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Book Title</th>
+                        <th>Author</th>
+                        <th>Issue Date</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Introduction to Algorithms</td>
+                        <td>Cormen et al.</td>
+                        <td>05 Jan 2026</td>
+                        <td>05 Feb 2026</td>
+                        <td><span class="status-pill success"><span class="status-dot"></span> Active</span></td>
+                      </tr>
+                      <tr>
+                        <td>Operating System Concepts</td>
+                        <td>Silberschatz</td>
+                        <td>10 Jan 2026</td>
+                        <td>10 Feb 2026</td>
+                        <td><span class="status-pill success"><span class="status-dot"></span> Active</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Faculty Notifications Content -->
+            <div id="faculty-notifications-content" class="content-section">
+              <div class="section-header">
+                <div class="section-title-area">
+                  <span class="badge-role faculty"><span class="chip-dot"></span> Faculty</span>
+                  <div>
+                    <div class="section-title">Notifications</div>
+                    <div class="section-subtitle">College announcements and student messages.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-grid">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Unread</div>
+                    <div class="card-icon-pill">🔔</div>
+                  </div>
+                  <div class="card-value">7</div>
+                  <div class="card-meta-row">
+                    <span>New messages</span>
+                    <span class="trend-negative">● 2 urgent</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">From Students</div>
+                    <div class="card-icon-pill">👥</div>
+                  </div>
+                  <div class="card-value">5</div>
+                  <div class="card-meta-row">
+                    <span>Queries</span>
+                    <span class="trend-warning" style="color: var(--warning);">● Respond</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Announcements</div>
+                    <div class="card-icon-pill">📢</div>
+                  </div>
+                  <div class="card-value">12</div>
+                  <div class="card-meta-row">
+                    <span>This month</span>
+                    <span class="trend-positive">● Active</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Total</div>
+                    <div class="card-icon-pill">📬</div>
+                  </div>
+                  <div class="card-value">58</div>
+                  <div class="card-meta-row">
+                    <span>All notifications</span>
+                    <span class="trend-positive">● Archive</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Recent Notifications</div>
+                  <div class="panel-actions">
+                    <span class="badge">Mark all as read</span>
+                  </div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 10px; padding: 8px;">
+                  <div class="alert-banner alert-danger">
+                    <div class="alert-icon">🚨</div>
+                    <div class="alert-content">
+                      <div class="alert-title">Urgent: Department Meeting</div>
+                      <div class="alert-text">Emergency department meeting scheduled for tomorrow at 3:00 PM.</div>
+                      <div style="font-size: 10px; color: var(--text-muted); margin-top: 4px;">1 hour ago</div>
+                    </div>
+                  </div>
+                  <div class="alert-banner alert-warning">
+                    <div class="alert-icon">📝</div>
+                    <div class="alert-content">
+                      <div class="alert-title">Student Query: Algorithms Assignment</div>
+                      <div class="alert-text">Riya Sharma (21CSE014) has a question about Assignment 3.</div>
+                      <div style="font-size: 10px; color: var(--text-muted); margin-top: 4px;">3 hours ago</div>
+                    </div>
+                  </div>
+                  <div class="alert-banner alert-success">
+                    <div class="alert-icon">✅</div>
+                    <div class="alert-content">
+                      <div class="alert-title">Attendance Marked Successfully</div>
+                      <div class="alert-text">Attendance for OS Theory class has been synced.</div>
+                      <div style="font-size: 10px; color: var(--text-muted); margin-top: 4px;">1 day ago</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Faculty Profile Content -->
+            <div id="faculty-profile-content" class="content-section">
+              <div class="section-header">
+                <div class="section-title-area">
+                  <span class="badge-role faculty"><span class="chip-dot"></span> Faculty</span>
+                  <div>
+                    <div class="section-title">Profile</div>
+                    <div class="section-subtitle">Manage your professional information and account settings.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="split-layout">
+                <div class="panel">
+                  <div class="panel-header">
+                    <div class="panel-title">Professional Information</div>
+                    <div class="panel-actions">
+                      <span class="badge">Edit profile</span>
+                    </div>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 12px; padding: 8px;">
+                    <div style="display: flex; align-items: center; gap: 12px; padding: 12px; background: #f9fafb; border-radius: 10px;">
+                      <div style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, var(--success), var(--accent)); display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; font-weight: 600;">PS</div>
+                      <div>
+                        <div style="font-weight: 600; font-size: 14px;">Prof. Priya Sharma</div>
+                        <div style="font-size: 12px; color: var(--text-muted);">Assistant Professor • CSE</div>
+                      </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                      <div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">Employee ID</div>
+                        <div style="font-weight: 500; font-size: 13px;">FAC-CSE-045</div>
+                      </div>
+                      <div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">Email</div>
+                        <div style="font-weight: 500; font-size: 13px;">priya.sharma@kct.edu</div>
+                      </div>
+                      <div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">Phone</div>
+                        <div style="font-weight: 500; font-size: 13px;">+91 98765 12345</div>
+                      </div>
+                      <div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">Department</div>
+                        <div style="font-weight: 500; font-size: 13px;">Computer Science</div>
+                      </div>
+                      <div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">Designation</div>
+                        <div style="font-weight: 500; font-size: 13px;">Assistant Professor</div>
+                      </div>
+                      <div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">Experience</div>
+                        <div style="font-weight: 500; font-size: 13px;">8 years</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="panel">
+                  <div class="panel-header">
+                    <div class="panel-title">Account Settings</div>
+                    <div class="panel-actions">
+                      <span class="badge">Security</span>
+                    </div>
+                  </div>
+                  <form class="panel-form">
+                    <div class="form-group">
+                      <label class="form-label" for="facultyPassword">Change Password</label>
+                      <input id="facultyPassword" class="form-input" type="password" placeholder="Enter new password" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="facultyConfirmPassword">Confirm Password</label>
+                      <input id="facultyConfirmPassword" class="form-input" type="password" placeholder="Confirm new password" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="facultyPhone">Phone Number</label>
+                      <input id="facultyPhone" class="form-input" type="tel" placeholder="+91 98765 12345" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="facultyOffice">Office Location</label>
+                      <input id="facultyOffice" class="form-input" type="text" placeholder="Block A, Room 205" />
+                    </div>
+                    <div class="panel-footer">
+                      <span class="hint">Changes will be saved automatically</span>
+                      <button type="button" class="btn btn-primary" style="padding-inline: 14px; font-size: 12px;">
+                        Save Changes
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- ADMIN DASHBOARD -->
+          <div id="adminDashboard" class="dashboard-screen" aria-label="Admin Dashboard">
+            <!-- Dashboard Content -->
+            <div id="admin-dashboard-content" class="content-section active">
+            <div class="section-header">
+              <div class="section-title-area">
+                <span class="badge-role admin">
+                  <span class="chip-dot"></span> Admin
+                </span>
+                <div>
+                  <div class="section-title">Administrative Control Center</div>
+                  <div class="section-subtitle">Monitor admissions, fees, reports &amp; communications.</div>
+                </div>
+              </div>
+              <div class="section-actions">
+                <div class="chip">
+                  <span class="chip-dot"></span>
+                  Current intake: 2,400 students
+                </div>
+                <div class="chip chip-muted">
+                  <span class="chip-dot"></span>
+                  Finance &amp; Academic Office
+                </div>
+              </div>
+            </div>
+
+            <div class="alerts-grid">
+              <div class="alert-banner alert-success">
+                <div class="alert-icon">🏦</div>
+                <div class="alert-content">
+                  <div class="alert-title">Fee collection status</div>
+                  <div class="alert-text">Quarterly collection target reached <strong>102%</strong>.</div>
+                </div>
+              </div>
+              <div class="alert-banner alert-warning">
+                <div class="alert-icon">📊</div>
+                <div class="alert-content">
+                  <div class="alert-title">Pending reports</div>
+                  <div class="alert-text">Departmental reports pending from 3 departments.</div>
+                </div>
+              </div>
+              <div class="alert-banner alert-danger">
+                <div class="alert-icon">🚨</div>
+                <div class="alert-content">
+                  <div class="alert-title">Critical alerts</div>
+                  <div class="alert-text">Server maintenance scheduled on 15 Jan (2:00–4:00 AM).</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-grid">
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-label">Total Students</div>
+                  <div class="card-icon-pill">🎓</div>
+                </div>
+                <div class="card-value">2,430</div>
+                <div class="card-meta-row">
+                  <span>UG 1,820 • PG 610</span>
+                  <span class="trend-positive">▲ +4.2% YoY</span>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-label">Fee Collection</div>
+                  <div class="card-icon-pill">💰</div>
+                </div>
+                <div class="card-value">₹ 8.7 Cr</div>
+                <div class="card-meta-row">
+                  <span>87% of target</span>
+                  <span class="trend-positive">▲ +12% vs last year</span>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-label">Open Tickets</div>
+                  <div class="card-icon-pill">🎫</div>
+                </div>
+                <div class="card-value">19</div>
+                <div class="card-meta-row">
+                  <span>IT • Accounts • Exams</span>
+                  <span class="trend-negative">● 3 critical</span>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-label">Notifications Sent</div>
+                  <div class="card-icon-pill">📣</div>
+                </div>
+                <div class="card-value">42</div>
+                <div class="card-meta-row">
+                  <span>This month</span>
+                  <span class="trend-positive">● 98% delivery</span>
+                </div>
+              </div>
+
+              <div class="card chart-card">
+                <div class="card-header">
+                  <div class="card-label">Fee Collection by Program</div>
+                  <div style="font-size: 11px; color: var(--text-muted);">Current academic year</div>
+                </div>
+                <div class="chart-bar-row">
+                  <span>B.Tech</span>
+                  <div class="chart-bar">
+                    <div class="chart-bar-fill" style="width: 78%;"></div>
+                  </div>
+                  <span>₹ 5.6 Cr</span>
+                </div>
+                <div class="chart-bar-row">
+                  <span>M.Tech</span>
+                  <div class="chart-bar">
+                    <div class="chart-bar-fill" style="width: 46%;"></div>
+                  </div>
+                  <span>₹ 2.1 Cr</span>
+                </div>
+                <div class="chart-bar-row">
+                  <span>Other</span>
+                  <div class="chart-bar">
+                    <div class="chart-bar-fill" style="width: 24%;"></div>
+                  </div>
+                  <span>₹ 1.0 Cr</span>
+                </div>
+              </div>
+
+              <div class="card chart-card">
+                <div class="card-header">
+                  <div class="card-label">Admissions Funnel</div>
+                  <div style="font-size: 11px; color: var(--text-muted);">2026–27 intake</div>
+                </div>
+                <div class="chart-bar-row">
+                  <span>Applied</span>
+                  <div class="chart-bar">
+                    <div class="chart-bar-fill" style="width: 96%; background: linear-gradient(90deg, #0ea5e9, #6366f1);"></div>
+                  </div>
+                  <span>4,200</span>
+                </div>
+                <div class="chart-bar-row">
+                  <span>Shortlisted</span>
+                  <div class="chart-bar">
+                    <div class="chart-bar-fill" style="width: 76%; background: linear-gradient(90deg, #22c55e, #16a34a);"></div>
+                  </div>
+                  <span>3,100</span>
+                </div>
+                <div class="chart-bar-row">
+                  <span>Admitted</span>
+                  <div class="chart-bar">
+                    <div class="chart-bar-fill" style="width: 52%; background: linear-gradient(90deg, #f97316, #ea580c);"></div>
+                  </div>
+                  <span>2,200</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Admin tables & forms -->
+            <div class="split-layout">
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Fee Records Snapshot</div>
+                  <div class="panel-actions">
+                    <span class="badge">Export to Excel</span>
+                  </div>
+                </div>
+                <div class="table-wrapper">
+                  <table aria-label="Admin fee records">
+                    <thead>
+                      <tr>
+                        <th>Student</th>
+                        <th>Program</th>
+                        <th>Paid</th>
+                        <th>Pending</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>21CSE014</td>
+                        <td>B.Tech CSE</td>
+                        <td>₹ 1,40,000</td>
+                        <td>₹ 0</td>
+                        <td>
+                          <span class="status-pill success">
+                            <span class="status-dot"></span> Cleared
+                          </span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>21ECE032</td>
+                        <td>B.Tech ECE</td>
+                        <td>₹ 1,10,000</td>
+                        <td>₹ 30,000</td>
+                        <td>
+                          <span class="status-pill warning">
+                            <span class="status-dot"></span> Partially Paid
+                          </span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>20MBA018</td>
+                        <td>MBA</td>
+                        <td>₹ 70,000</td>
+                        <td>₹ 50,000</td>
+                        <td>
+                          <span class="status-pill danger">
+                            <span class="status-dot"></span> Overdue
+                          </span>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Broadcast Notification</div>
+                  <div class="panel-actions">
+                    <span class="badge">Sent via Email &amp; SMS</span>
+                  </div>
+                </div>
+
+                <form class="panel-form">
+                  <div class="form-group">
+                    <label class="form-label" for="notifyAudience">Audience</label>
+                    <select id="notifyAudience">
+                      <option>All Students</option>
+                      <option>All Faculty</option>
+                      <option>Final Year Students</option>
+                      <option>Defaulters (Fee)</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="notifyType">Notification Type</label>
+                    <select id="notifyType">
+                      <option>General Announcement</option>
+                      <option>Fee Reminder</option>
+                      <option>Exam / Academic</option>
+                      <option>Emergency Alert</option>
+                    </select>
+                  </div>
+                  <textarea placeholder="Write a clear, concise notification message..."></textarea>
+
+                  <div class="panel-footer">
+                    <span class="hint">Preview notifications before sending. Rich media supported in app.</span>
+                    <button type="button" class="btn btn-primary" style="padding-inline: 16px; font-size: 12px;">
+                      Send Notification
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+            </div>
+
+            <!-- Admin Academics Content -->
+            <div id="admin-academics-content" class="content-section">
+              <div class="section-header">
+                <div class="section-title-area">
+                  <span class="badge-role admin"><span class="chip-dot"></span> Admin</span>
+                  <div>
+                    <div class="section-title">Academic Administration</div>
+                    <div class="section-subtitle">Manage courses, programs, and academic policies.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-grid">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Total Programs</div>
+                    <div class="card-icon-pill">🎓</div>
+                  </div>
+                  <div class="card-value">12</div>
+                  <div class="card-meta-row">
+                    <span>UG • PG • PhD</span>
+                    <span class="trend-positive">● Active</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Total Courses</div>
+                    <div class="card-icon-pill">📚</div>
+                  </div>
+                  <div class="card-value">128</div>
+                  <div class="card-meta-row">
+                    <span>This semester</span>
+                    <span class="trend-positive">● Running</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Faculty Members</div>
+                    <div class="card-icon-pill">👨‍🏫</div>
+                  </div>
+                  <div class="card-value">156</div>
+                  <div class="card-meta-row">
+                    <span>Active</span>
+                    <span class="trend-positive">● Teaching</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Departments</div>
+                    <div class="card-icon-pill">🏛️</div>
+                  </div>
+                  <div class="card-value">8</div>
+                  <div class="card-meta-row">
+                    <span>Academic</span>
+                    <span class="trend-positive">● Operational</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Program Overview</div>
+                  <div class="panel-actions">
+                    <span class="badge">Add program</span>
+                  </div>
+                </div>
+                <div class="table-wrapper">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Program</th>
+                        <th>Department</th>
+                        <th>Students</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>B.Tech CSE</td>
+                        <td>Computer Science</td>
+                        <td>420</td>
+                        <td>4 years</td>
+                        <td><span class="status-pill success"><span class="status-dot"></span> Active</span></td>
+                      </tr>
+                      <tr>
+                        <td>B.Tech ECE</td>
+                        <td>Electronics</td>
+                        <td>380</td>
+                        <td>4 years</td>
+                        <td><span class="status-pill success"><span class="status-dot"></span> Active</span></td>
+                      </tr>
+                      <tr>
+                        <td>M.Tech CSE</td>
+                        <td>Computer Science</td>
+                        <td>85</td>
+                        <td>2 years</td>
+                        <td><span class="status-pill success"><span class="status-dot"></span> Active</span></td>
+                      </tr>
+                      <tr>
+                        <td>MBA</td>
+                        <td>Management</td>
+                        <td>120</td>
+                        <td>2 years</td>
+                        <td><span class="status-pill success"><span class="status-dot"></span> Active</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Admin Attendance Content -->
+            <div id="admin-attendance-content" class="content-section">
+              <div class="section-header">
+                <div class="section-title-area">
+                  <span class="badge-role admin"><span class="chip-dot"></span> Admin</span>
+                  <div>
+                    <div class="section-title">Attendance Overview</div>
+                    <div class="section-subtitle">Monitor attendance across all departments and programs.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-grid">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Overall Attendance</div>
+                    <div class="card-icon-pill">📊</div>
+                  </div>
+                  <div class="card-value">88.5%</div>
+                  <div class="card-meta-row">
+                    <span>College average</span>
+                    <span class="trend-positive">▲ +2.1%</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Low Attendance</div>
+                    <div class="card-icon-pill">⚠️</div>
+                  </div>
+                  <div class="card-value">142</div>
+                  <div class="card-meta-row">
+                    <span>Students &lt;75%</span>
+                    <span class="trend-negative">● Monitor</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Marked Today</div>
+                    <div class="card-icon-pill">✅</div>
+                  </div>
+                  <div class="card-value">89%</div>
+                  <div class="card-meta-row">
+                    <span>Classes</span>
+                    <span class="trend-positive">● Good</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Departments</div>
+                    <div class="card-icon-pill">🏛️</div>
+                  </div>
+                  <div class="card-value">8</div>
+                  <div class="card-meta-row">
+                    <span>Active</span>
+                    <span class="trend-positive">● Reporting</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Department-wise Attendance</div>
+                  <div class="panel-actions">
+                    <span class="badge">Export report</span>
+                  </div>
+                </div>
+                <div class="table-wrapper">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Department</th>
+                        <th>Students</th>
+                        <th>Average Attendance</th>
+                        <th>Low Attendance</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Computer Science</td>
+                        <td>420</td>
+                        <td>91.2%</td>
+                        <td>18</td>
+                        <td><span class="status-pill success"><span class="status-dot"></span> Excellent</span></td>
+                      </tr>
+                      <tr>
+                        <td>Electronics</td>
+                        <td>380</td>
+                        <td>87.5%</td>
+                        <td>32</td>
+                        <td><span class="status-pill success"><span class="status-dot"></span> Good</span></td>
+                      </tr>
+                      <tr>
+                        <td>Mechanical</td>
+                        <td>350</td>
+                        <td>85.8%</td>
+                        <td>45</td>
+                        <td><span class="status-pill warning"><span class="status-dot"></span> Needs attention</span></td>
+                      </tr>
+                      <tr>
+                        <td>Management</td>
+                        <td>120</td>
+                        <td>89.3%</td>
+                        <td>8</td>
+                        <td><span class="status-pill success"><span class="status-dot"></span> Good</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Admin Exams Content -->
+            <div id="admin-exams-content" class="content-section">
+              <div class="section-header">
+                <div class="section-title-area">
+                  <span class="badge-role admin"><span class="chip-dot"></span> Admin</span>
+                  <div>
+                    <div class="section-title">Examination Management</div>
+                    <div class="section-subtitle">Oversee exam schedules, results, and grade processing.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-grid">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Upcoming Exams</div>
+                    <div class="card-icon-pill">📝</div>
+                  </div>
+                  <div class="card-value">24</div>
+                  <div class="card-meta-row">
+                    <span>This month</span>
+                    <span class="trend-warning" style="color: var(--warning);">● Schedule</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Results Published</div>
+                    <div class="card-icon-pill">✅</div>
+                  </div>
+                  <div class="card-value">156</div>
+                  <div class="card-meta-row">
+                    <span>This semester</span>
+                    <span class="trend-positive">● Complete</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Exam Halls</div>
+                    <div class="card-icon-pill">🏛️</div>
+                  </div>
+                  <div class="card-value">12</div>
+                  <div class="card-meta-row">
+                    <span>Available</span>
+                    <span class="trend-positive">● Ready</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Invigilators</div>
+                    <div class="card-icon-pill">👨‍🏫</div>
+                  </div>
+                  <div class="card-value">48</div>
+                  <div class="card-meta-row">
+                    <span>Assigned</span>
+                    <span class="trend-positive">● Available</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Exam Schedule Overview</div>
+                  <div class="panel-actions">
+                    <span class="badge">Create schedule</span>
+                  </div>
+                </div>
+                <div class="table-wrapper">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Program</th>
+                        <th>Subject</th>
+                        <th>Students</th>
+                        <th>Hall</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>15 Feb 2026</td>
+                        <td>B.Tech CSE</td>
+                        <td>Algorithms</td>
+                        <td>420</td>
+                        <td>Hall A-101</td>
+                        <td><span class="status-pill warning"><span class="status-dot"></span> Scheduled</span></td>
+                      </tr>
+                      <tr>
+                        <td>17 Feb 2026</td>
+                        <td>B.Tech CSE</td>
+                        <td>Operating Systems</td>
+                        <td>420</td>
+                        <td>Hall A-102</td>
+                        <td><span class="status-pill warning"><span class="status-dot"></span> Scheduled</span></td>
+                      </tr>
+                      <tr>
+                        <td>19 Feb 2026</td>
+                        <td>B.Tech ECE</td>
+                        <td>Digital Electronics</td>
+                        <td>380</td>
+                        <td>Hall B-201</td>
+                        <td><span class="status-pill warning"><span class="status-dot"></span> Scheduled</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Admin Fees Content -->
+            <div id="admin-fees-content" class="content-section">
+              <div class="section-header">
+                <div class="section-title-area">
+                  <span class="badge-role admin"><span class="chip-dot"></span> Admin</span>
+                  <div>
+                    <div class="section-title">Fee Management</div>
+                    <div class="section-subtitle">Monitor fee collection, payments, and defaulters.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-grid">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Total Collection</div>
+                    <div class="card-icon-pill">💰</div>
+                  </div>
+                  <div class="card-value">₹ 8.7 Cr</div>
+                  <div class="card-meta-row">
+                    <span>This year</span>
+                    <span class="trend-positive">▲ +12%</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Collection Rate</div>
+                    <div class="card-icon-pill">📊</div>
+                  </div>
+                  <div class="card-value">87%</div>
+                  <div class="card-meta-row">
+                    <span>Of target</span>
+                    <span class="trend-positive">● On track</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Pending</div>
+                    <div class="card-icon-pill">⏳</div>
+                  </div>
+                  <div class="card-value">₹ 1.3 Cr</div>
+                  <div class="card-meta-row">
+                    <span>Outstanding</span>
+                    <span class="trend-warning" style="color: var(--warning);">● Collect</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Defaulters</div>
+                    <div class="card-icon-pill">⚠️</div>
+                  </div>
+                  <div class="card-value">156</div>
+                  <div class="card-meta-row">
+                    <span>Students</span>
+                    <span class="trend-negative">● Action needed</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Fee Collection Report</div>
+                  <div class="panel-actions">
+                    <span class="badge">Export to Excel</span>
+                  </div>
+                </div>
+                <div class="table-wrapper">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Student ID</th>
+                        <th>Name</th>
+                        <th>Program</th>
+                        <th>Total Fee</th>
+                        <th>Paid</th>
+                        <th>Pending</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>21CSE014</td>
+                        <td>Riya Sharma</td>
+                        <td>B.Tech CSE</td>
+                        <td>₹ 1,60,000</td>
+                        <td>₹ 1,40,000</td>
+                        <td>₹ 20,000</td>
+                        <td><span class="status-pill warning"><span class="status-dot"></span> Partial</span></td>
+                      </tr>
+                      <tr>
+                        <td>21ECE032</td>
+                        <td>Aarav Mehta</td>
+                        <td>B.Tech ECE</td>
+                        <td>₹ 1,40,000</td>
+                        <td>₹ 1,10,000</td>
+                        <td>₹ 30,000</td>
+                        <td><span class="status-pill warning"><span class="status-dot"></span> Partial</span></td>
+                      </tr>
+                      <tr>
+                        <td>20MBA018</td>
+                        <td>Sara Khan</td>
+                        <td>MBA</td>
+                        <td>₹ 1,20,000</td>
+                        <td>₹ 70,000</td>
+                        <td>₹ 50,000</td>
+                        <td><span class="status-pill danger"><span class="status-dot"></span> Overdue</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Admin Library Content -->
+            <div id="admin-library-content" class="content-section">
+              <div class="section-header">
+                <div class="section-title-area">
+                  <span class="badge-role admin"><span class="chip-dot"></span> Admin</span>
+                  <div>
+                    <div class="section-title">Library Administration</div>
+                    <div class="section-subtitle">Manage library resources, books, and memberships.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-grid">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Total Books</div>
+                    <div class="card-icon-pill">📚</div>
+                  </div>
+                  <div class="card-value">45,230</div>
+                  <div class="card-meta-row">
+                    <span>In library</span>
+                    <span class="trend-positive">● Available</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Books Issued</div>
+                    <div class="card-icon-pill">📖</div>
+                  </div>
+                  <div class="card-value">3,245</div>
+                  <div class="card-meta-row">
+                    <span>Currently</span>
+                    <span class="trend-positive">● Active</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Overdue Books</div>
+                    <div class="card-icon-pill">⏰</div>
+                  </div>
+                  <div class="card-value">128</div>
+                  <div class="card-meta-row">
+                    <span>Pending return</span>
+                    <span class="trend-warning" style="color: var(--warning);">● Follow up</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Total Fines</div>
+                    <div class="card-icon-pill">💳</div>
+                  </div>
+                  <div class="card-value">₹ 12,450</div>
+                  <div class="card-meta-row">
+                    <span>Outstanding</span>
+                    <span class="trend-warning" style="color: var(--warning);">● Collect</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel">
+                <div class="panel-header">
+                  <div class="panel-title">Library Statistics</div>
+                  <div class="panel-actions">
+                    <span class="badge">Add books</span>
+                  </div>
+                </div>
+                <div class="table-wrapper">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Category</th>
+                        <th>Total Books</th>
+                        <th>Issued</th>
+                        <th>Available</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Computer Science</td>
+                        <td>12,450</td>
+                        <td>1,245</td>
+                        <td>11,205</td>
+                        <td><span class="status-pill success"><span class="status-dot"></span> Good</span></td>
+                      </tr>
+                      <tr>
+                        <td>Electronics</td>
+                        <td>8,320</td>
+                        <td>856</td>
+                        <td>7,464</td>
+                        <td><span class="status-pill success"><span class="status-dot"></span> Good</span></td>
+                      </tr>
+                      <tr>
+                        <td>Mechanical</td>
+                        <td>6,890</td>
+                        <td>542</td>
+                        <td>6,348</td>
+                        <td><span class="status-pill success"><span class="status-dot"></span> Good</span></td>
+                      </tr>
+                      <tr>
+                        <td>Management</td>
+                        <td>4,210</td>
+                        <td>312</td>
+                        <td>3,898</td>
+                        <td><span class="status-pill success"><span class="status-dot"></span> Good</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Admin Notifications Content -->
+            <div id="admin-notifications-content" class="content-section">
+              <div class="section-header">
+                <div class="section-title-area">
+                  <span class="badge-role admin"><span class="chip-dot"></span> Admin</span>
+                  <div>
+                    <div class="section-title">Notifications &amp; Announcements</div>
+                    <div class="section-subtitle">Send announcements and manage system notifications.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-grid">
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Sent This Month</div>
+                    <div class="card-icon-pill">📢</div>
+                  </div>
+                  <div class="card-value">42</div>
+                  <div class="card-meta-row">
+                    <span>Announcements</span>
+                    <span class="trend-positive">● Active</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Delivery Rate</div>
+                    <div class="card-icon-pill">✅</div>
+                  </div>
+                  <div class="card-value">98%</div>
+                  <div class="card-meta-row">
+                    <span>Success</span>
+                    <span class="trend-positive">● Excellent</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">Pending</div>
+                    <div class="card-icon-pill">⏳</div>
+                  </div>
+                  <div class="card-value">3</div>
+                  <div class="card-meta-row">
+                    <span>Drafts</span>
+                    <span class="trend-warning" style="color: var(--warning);">● Review</span>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div class="card-label">System Alerts</div>
+                    <div class="card-icon-pill">🚨</div>
+                  </div>
+                  <div class="card-value">5</div>
+                  <div class="card-meta-row">
+                    <span>Critical</span>
+                    <span class="trend-negative">● Action</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="split-layout">
+                <div class="panel">
+                  <div class="panel-header">
+                    <div class="panel-title">Recent Announcements</div>
+                    <div class="panel-actions">
+                      <span class="badge">View all</span>
+                    </div>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 10px; padding: 8px;">
+                    <div class="alert-banner alert-success">
+                      <div class="alert-icon">✅</div>
+                      <div class="alert-content">
+                        <div class="alert-title">Fee Payment Reminder Sent</div>
+                        <div class="alert-text">Reminder sent to 156 defaulters successfully.</div>
+                        <div style="font-size: 10px; color: var(--text-muted); margin-top: 4px;">2 hours ago</div>
+                      </div>
+                    </div>
+                    <div class="alert-banner" style="background: rgba(59, 130, 246, 0.08); border-color: #3b82f6;">
+                      <div class="alert-icon">📢</div>
+                      <div class="alert-content">
+                        <div class="alert-title">Exam Schedule Published</div>
+                        <div class="alert-text">End-semester exam schedule published for all programs.</div>
+                        <div style="font-size: 10px; color: var(--text-muted); margin-top: 4px;">1 day ago</div>
+                      </div>
+                    </div>
+                    <div class="alert-banner alert-warning">
+                      <div class="alert-icon">⚠️</div>
+                      <div class="alert-content">
+                        <div class="alert-title">System Maintenance Scheduled</div>
+                        <div class="alert-text">Server maintenance scheduled on 15 Jan (2:00–4:00 AM).</div>
+                        <div style="font-size: 10px; color: var(--text-muted); margin-top: 4px;">2 days ago</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="panel">
+                  <div class="panel-header">
+                    <div class="panel-title">Create Announcement</div>
+                    <div class="panel-actions">
+                      <span class="badge">Broadcast</span>
+                    </div>
+                  </div>
+                  <form class="panel-form">
+                    <div class="form-group">
+                      <label class="form-label" for="adminNotifyAudience">Audience</label>
+                      <select id="adminNotifyAudience">
+                        <option>All Students</option>
+                        <option>All Faculty</option>
+                        <option>All Users</option>
+                        <option>Specific Department</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="adminNotifyType">Type</label>
+                      <select id="adminNotifyType">
+                        <option>General Announcement</option>
+                        <option>Fee Reminder</option>
+                        <option>Exam / Academic</option>
+                        <option>Emergency Alert</option>
+                      </select>
+                    </div>
+                    <textarea placeholder="Write your announcement message..." style="grid-column: span 2;"></textarea>
+                    <div class="panel-footer">
+                      <span class="hint">Preview before sending. Supports rich media.</span>
+                      <button type="button" class="btn btn-primary" style="padding-inline: 14px; font-size: 12px;">
+                        Send Announcement
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <!-- Admin Profile Content -->
+            <div id="admin-profile-content" class="content-section">
+              <div class="section-header">
+                <div class="section-title-area">
+                  <span class="badge-role admin"><span class="chip-dot"></span> Admin</span>
+                  <div>
+                    <div class="section-title">Administrator Profile</div>
+                    <div class="section-subtitle">Manage administrative account and system settings.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="split-layout">
+                <div class="panel">
+                  <div class="panel-header">
+                    <div class="panel-title">Administrator Information</div>
+                    <div class="panel-actions">
+                      <span class="badge">Edit profile</span>
+                    </div>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 12px; padding: 8px;">
+                    <div style="display: flex; align-items: center; gap: 12px; padding: 12px; background: #f9fafb; border-radius: 10px;">
+                      <div style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #6b7280, #374151); display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; font-weight: 600;">AD</div>
+                      <div>
+                        <div style="font-weight: 600; font-size: 14px;">Admin User</div>
+                        <div style="font-size: 12px; color: var(--text-muted);">Administrator • System Admin</div>
+                      </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                      <div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">Employee ID</div>
+                        <div style="font-weight: 500; font-size: 13px;">ADMIN-001</div>
+                      </div>
+                      <div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">Email</div>
+                        <div style="font-weight: 500; font-size: 13px;">admin@kct.edu</div>
+                      </div>
+                      <div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">Phone</div>
+                        <div style="font-weight: 500; font-size: 13px;">+91 98765 00000</div>
+                      </div>
+                      <div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">Department</div>
+                        <div style="font-weight: 500; font-size: 13px;">Administration</div>
+                      </div>
+                      <div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">Role</div>
+                        <div style="font-weight: 500; font-size: 13px;">System Administrator</div>
+                      </div>
+                      <div>
+                        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;">Access Level</div>
+                        <div style="font-weight: 500; font-size: 13px;">Full Access</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="panel">
+                  <div class="panel-header">
+                    <div class="panel-title">Account &amp; Security</div>
+                    <div class="panel-actions">
+                      <span class="badge">Security</span>
+                    </div>
+                  </div>
+                  <form class="panel-form">
+                    <div class="form-group">
+                      <label class="form-label" for="adminPassword">Change Password</label>
+                      <input id="adminPassword" class="form-input" type="password" placeholder="Enter new password" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="adminConfirmPassword">Confirm Password</label>
+                      <input id="adminConfirmPassword" class="form-input" type="password" placeholder="Confirm new password" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="adminPhone">Phone Number</label>
+                      <input id="adminPhone" class="form-input" type="tel" placeholder="+91 98765 00000" />
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="adminOffice">Office Location</label>
+                      <input id="adminOffice" class="form-input" type="text" placeholder="Admin Block, Room 101" />
+                    </div>
+                    <div class="panel-footer">
+                      <span class="hint">Changes will be saved automatically</span>
+                      <button type="button" class="btn btn-primary" style="padding-inline: 14px; font-size: 12px;">
+                        Save Changes
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <span>© 2026 Crescent Valley College. All rights reserved.</span>
+      <span>Contact: +91-98765-12345 • info@cvc.edu</span>
+      <div class="footer-links">
+        <a href="#">Website</a>
+        <a href="#">Academic Calendar</a>
+        <a href="#">Examination Cell</a>
+        <a href="#">Privacy &amp; Terms</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Minimal JS only for view switching (no real backend) -->
+  <script>
+    (function () {
+      const roleSelect = document.getElementById("roleSelect");
+      const loginRoleButtons = document.querySelectorAll(".role-toggle button");
+      const loginView = document.getElementById("loginView");
+      const dashboardView = document.getElementById("dashboardView");
+      const loginBtn = document.getElementById("loginBtn");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const avatarInitials = document.getElementById("avatarInitials");
+      const headerUserName = document.getElementById("headerUserName");
+      const headerUserRole = document.getElementById("headerUserRole");
+
+      const dashboards = {
+        student: document.getElementById("studentDashboard"),
+        faculty: document.getElementById("facultyDashboard"),
+        admin: document.getElementById("adminDashboard"),
+      };
+
+      let selectedRole = "student";
+
+      // Content sections mapping
+      const contentSections = {
+        student: {
+          dashboard: "student-dashboard-content",
+          academics: "student-academics-content",
+          attendance: "student-attendance-content",
+          exams: "student-exams-content",
+          fees: "student-fees-content",
+          library: "student-library-content",
+          notifications: "student-notifications-content",
+          profile: "student-profile-content"
+        },
+        faculty: {
+          dashboard: "faculty-dashboard-content",
+          academics: "faculty-academics-content",
+          attendance: "faculty-attendance-content",
+          exams: "faculty-exams-content",
+          fees: "faculty-fees-content",
+          library: "faculty-library-content",
+          notifications: "faculty-notifications-content",
+          profile: "faculty-profile-content"
+        },
+        admin: {
+          dashboard: "admin-dashboard-content",
+          academics: "admin-academics-content",
+          attendance: "admin-attendance-content",
+          exams: "admin-exams-content",
+          fees: "admin-fees-content",
+          library: "admin-library-content",
+          notifications: "admin-notifications-content",
+          profile: "admin-profile-content"
+        }
+      };
+
+      function showContentSection(role, section) {
+        // Hide all content sections for current role
+        const roleSections = contentSections[role];
+        Object.values(roleSections).forEach((sectionId) => {
+          const element = document.getElementById(sectionId);
+          if (element) {
+            element.classList.remove("active");
+          }
+        });
+
+        // Show selected section
+        const targetSectionId = roleSections[section];
+        const targetElement = document.getElementById(targetSectionId);
+        if (targetElement) {
+          targetElement.classList.add("active");
+        }
+
+        // Update navigation active state
+        document.querySelectorAll(".nav-item").forEach((navItem) => {
+          navItem.classList.remove("active");
+          if (navItem.getAttribute("data-section") === section) {
+            navItem.classList.add("active");
+          }
+        });
+      }
+
+      function updateHeaderForRole(role) {
+        switch (role) {
+          case "student":
+            avatarInitials.textContent = "ST";
+            headerUserName.textContent = "Student Preview";
+            headerUserRole.textContent = "Student • B.Tech CSE";
+            break;
+          case "faculty":
+            avatarInitials.textContent = "FC";
+            headerUserName.textContent = "Faculty Preview";
+            headerUserRole.textContent = "Assistant Professor";
+            break;
+          case "admin":
+            avatarInitials.textContent = "AD";
+            headerUserName.textContent = "Admin Preview";
+            headerUserRole.textContent = "Admin & Control Panel";
+            break;
+        }
+      }
+
+      function showDashboardForRole(role) {
+        Object.keys(dashboards).forEach((key) => {
+          dashboards[key].classList.toggle("active", key === role);
+        });
+        updateHeaderForRole(role);
+        // Show dashboard content section for the role
+        showContentSection(role, "dashboard");
+      }
+
+      // Login role pill buttons
+      loginRoleButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const role = btn.getAttribute("data-role");
+          selectedRole = role;
+          loginRoleButtons.forEach((b) => b.classList.toggle("active", b === btn));
+          roleSelect.value = role;
+        });
+      });
+
+      // Global role select (top-right)
+      roleSelect.addEventListener("change", (e) => {
+        const newRole = e.target.value;
+        selectedRole = newRole;
+        loginRoleButtons.forEach((btn) => {
+          btn.classList.toggle("active", btn.getAttribute("data-role") === newRole);
+        });
+        showDashboardForRole(newRole);
+      });
+
+      // Login button: simply toggles to dashboard view
+      loginBtn.addEventListener("click", () => {
+        loginView.style.display = "none";
+        dashboardView.style.display = "block";
+        showDashboardForRole(selectedRole);
+      });
+
+      // Logout: go back to login view
+      logoutBtn.addEventListener("click", () => {
+        dashboardView.style.display = "none";
+        loginView.style.display = "block";
+        headerUserRole.textContent = "Not signed in";
+      });
+
+      // Navigation click handlers
+      const navItems = document.querySelectorAll(".nav-item");
+      navItems.forEach((item) => {
+        item.addEventListener("click", () => {
+          const section = item.getAttribute("data-section");
+          if (section && dashboardView.style.display !== "none") {
+            showContentSection(selectedRole, section);
+          }
+        });
+      });
+
+    })();
+  </script>
+</body>
+
+</html>
+
